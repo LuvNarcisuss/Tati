@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "scale": "1x",
+      "filename": "navProfileOn-1.png"
+    },
+    {
+      "idiom": "universal",
+      "scale": "2x",
+      "filename": "navProfileOn-2.png"
+    },
+    {
+      "idiom": "universal",
+      "scale": "3x",
+      "filename": "navProfileOn-3.png"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "identifier": "48530C4B-77EE-48A3-A02B-0C400276340B",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6AABA43E-68BB-4AA2-A7C9-D3685DD1667C",
+      "localizations": [
+        {
+          "description": "Add 400 Diamonds to your Tati wallet.",
+          "displayName": "400 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "xezjmvpnojlrxfkj",
+      "referenceName": "400 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "222133E1-CB69-4FCD-BC64-76A304F06922",
+      "localizations": [
+        {
+          "description": "Add 800 Diamonds to your Tati wallet.",
+          "displayName": "800 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "gjvkxgupcqcqznle",
+      "referenceName": "800 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "57B19AAE-457C-4863-8480-5000654427BE",
+      "localizations": [
+        {
+          "description": "Add 2,450 Diamonds to your Tati wallet.",
+          "displayName": "2,450 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "isgdqzvyrowavltm",
+      "referenceName": "2,450 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "2789FCFB-32D9-469A-BB7B-672FBF9388BB",
+      "localizations": [
+        {
+          "description": "Add 5,150 Diamonds to your Tati wallet.",
+          "displayName": "5,150 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "lxoeqgjdqbpkbznm",
+      "referenceName": "5,150 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "860AF5E2-EF91-4E2E-ABAE-66FA4BC57BB9",
+      "localizations": [
+        {
+          "description": "Add 10,800 Diamonds to your Tati wallet.",
+          "displayName": "10,800 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "apflzmlghgbximjn",
+      "referenceName": "10,800 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "49.99",
+      "familyShareable": false,
+      "internalID": "510B5F97-2C42-4C5C-B69A-E493A15B430A",
+      "localizations": [
+        {
+          "description": "Add 29,400 Diamonds to your Tati wallet.",
+          "displayName": "29,400 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "scvepzsnvmyoqhlg",
+      "referenceName": "29,400 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99.99",
+      "familyShareable": false,
+      "internalID": "1DF9E4B2-D145-4349-AB69-D99092501C68",
+      "localizations": [
+        {
+          "description": "Add 63,700 Diamonds to your Tati wallet.",
+          "displayName": "63,700 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "tjeznrsizfvesati",
+      "referenceName": "63,700 Diamonds",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

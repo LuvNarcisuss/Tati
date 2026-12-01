@@ -1,0 +1,24 @@
+PRODUCT_NAME = Tati
+PRODUCT_BUNDLE_IDENTIFIER = app.tati.travel
+SWIFT_VERSION = 5.0
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+TARGETED_DEVICE_FAMILY = 1
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+CODE_SIGN_STYLE = Automatic
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = Tati
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.travel
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
+INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen
+INFOPLIST_KEY_NSCameraUsageDescription = Record a travel clip or take a photo for your journal.
+INFOPLIST_KEY_NSMicrophoneUsageDescription = Record sound for travel videos and private voice messages.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+INFOPLIST_FILE = Configuration/Tati-Info.plist

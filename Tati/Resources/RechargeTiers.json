@@ -1,0 +1,44 @@
+[
+  {
+    "slot": 1,
+    "price": 0.99,
+    "diamonds": 400,
+    "productID": "xezjmvpnojlrxfkj"
+  },
+  {
+    "slot": 2,
+    "price": 1.99,
+    "diamonds": 800,
+    "productID": "gjvkxgupcqcqznle"
+  },
+  {
+    "slot": 3,
+    "price": 4.99,
+    "diamonds": 2450,
+    "productID": "isgdqzvyrowavltm"
+  },
+  {
+    "slot": 4,
+    "price": 9.99,
+    "diamonds": 5150,
+    "productID": "lxoeqgjdqbpkbznm"
+  },
+  {
+    "slot": 5,
+    "price": 19.99,
+    "diamonds": 10800,
+    "productID": "apflzmlghgbximjn"
+  },
+  {
+    "slot": 6,
+    "price": 49.99,
+    "diamonds": 29400,
+    "productID": "scvepzsnvmyoqhlg"
+  },
+  {
+    "slot": 7,
+    "price": 99.99,
+    "diamonds": 63700,
+    "productID": "tjeznrsizfvesati"
+  }
+]

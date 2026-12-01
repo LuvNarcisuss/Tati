@@ -1,0 +1,415 @@
+[
+  {
+    "asset": "navHome",
+    "source": "37-45 slices / Group_1305",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navHomeOn",
+    "source": "37-45 slices / Group_1305(1)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navInbox",
+    "source": "37-45 slices / Group_1309",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navInboxOn",
+    "source": "37-45 slices / Group_1313",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navProfile",
+    "source": "37-45 slices / Group_1311",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navProfileOn",
+    "source": "37-45 slices / Group_1311(1)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "create",
+    "source": "37-45 slices / Frame",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "search",
+    "source": "37-45 slices / Group_1426",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "attach",
+    "source": "37-45 slices / Frame(20)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "trash",
+    "source": "37-45 slices / Frame(2)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "photo",
+    "source": "37-45 slices / Frame(5)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "chat",
+    "source": "37-45 slices / Frame(6)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "send",
+    "source": "37-45 slices / Frame(8)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "gear",
+    "source": "37-45 slices / Frame(9)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "edit",
+    "source": "37-45 slices / Frame(10)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "play",
+    "source": "37-45 slices / Frame(12)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "pause",
+    "source": "37-45 slices / Frame(13)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "close",
+    "source": "37-45 slices / Frame(16)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "liked",
+    "source": "37-45 slices / Frame(21)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "heart",
+    "source": "37-45 slices / Frame(22)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "comment",
+    "source": "37-45 slices / Frame(23)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "more",
+    "source": "37-45 slices / Frame(24)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "selected",
+    "source": "37-45 slices / Frame(25)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "see",
+    "source": "37-45 slices / Frame(27)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "systemNotice",
+    "source": "37-45 slices / Frame(30)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "likeNotice",
+    "source": "37-45 slices / Frame(31)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "activityNotice",
+    "source": "37-45 slices / Frame(29)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "addPhoto",
+    "source": "37-45 slices / Group_905",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "record",
+    "source": "37-45 slices / Group_904",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "gift",
+    "source": "37-45 slices / Group_782",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "planner",
+    "source": "37-45 slices / image_1030",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "diamond",
+    "source": "37-45 slices / image_1020",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "walletArt",
+    "source": "37-45 slices / Group_1458",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "checkCard",
+    "source": "37-45 slices / Group_1455",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "backpackCard",
+    "source": "37-45 slices / Group_1456",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "checkCalendar",
+    "source": "37-45 slices / Group_1457",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "ticket",
+    "source": "37-45 slices / Vector_123(1)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "empty",
+    "source": "37-45 slices / Frame(48)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "scene",
+    "source": "37-45 slices / Rectangle_1740",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "chatTitle",
+    "source": "37-45 slices / Login",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "block",
+    "source": "37-45 slices / Group_136",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "report",
+    "source": "37-45 slices / Group_135",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftHeart",
+    "source": "37-45 slices / Group_673",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftCrown",
+    "source": "37-45 slices / Rectangle_1106",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftMusic",
+    "source": "37-45 slices / Rectangle_1107",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftGuitar",
+    "source": "37-45 slices / Rectangle_1108",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftChest",
+    "source": "37-45 slices / Rectangle_1113",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftCar",
+    "source": "37-45 slices / Rectangle_1114",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftUnicorn",
+    "source": "37-45 slices / Rectangle_1115",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "giftCake",
+    "source": "37-45 slices / Rectangle_1116",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "speakerOn",
+    "source": "37-45 slices / Group_50",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "speakerOff",
+    "source": "37-45 slices / Group_53",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "micOn",
+    "source": "37-45 slices / Group_45",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "micOff",
+    "source": "37-45 slices / Group_52",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "hangUp",
+    "source": "37-45 slices / Group_49",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "call",
+    "source": "37-45 slices / Group_840",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navClips",
+    "source": "33-36 slices / Frame(36)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "navClipsOn",
+    "source": "33-36 slices / Frame(39)",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "welcomeArt",
+    "source": "37-45 slices / Group_1450",
+    "treatment": "Original full-bleed 1x, 2x and 3x artwork, including the gradient, planet and Welcome lettering."
+  },
+  {
+    "asset": "journeyArt",
+    "source": "37-45 slices / Group_1451",
+    "crop": [
+      0,
+      0.33,
+      1,
+      1
+    ]
+  },
+  {
+    "asset": "clipArt",
+    "source": "37-45 slices / Group_1452",
+    "crop": [
+      0.455,
+      0.38,
+      1,
+      0.92
+    ]
+  },
+  {
+    "asset": "planArt",
+    "source": "37-45 slices / Group_1453",
+    "crop": [
+      0,
+      0.31,
+      1,
+      0.92
+    ]
+  },
+  {
+    "asset": "AppIcon",
+    "source": "37-45 slices / travel community logo, 1024 px export",
+    "treatment": "Original opaque RGB pixels, including the supplied meet lettering."
+  },
+  {
+    "sourceAuthor": "Stephen Girling",
+    "sourceURL": "https://www.pexels.com/video/bustling-street-scene-in-london-s-market-32037418/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "videoSHA256": "644e6524ab32453dc5e30d6b4e3b6121c4659e72941bf1e32bf2090fd4f399e3",
+    "duration": 12.0,
+    "reviewTimes": [
+      2,
+      6,
+      10
+    ],
+    "asset": "london-market",
+    "treatment": "Licensed editorial footage and matching cover. Start, middle and end frames inspected."
+  },
+  {
+    "sourceAuthor": "Caleb Oquendo",
+    "sourceURL": "https://www.pexels.com/video/busy-new-york-city-street-with-crowds-34539087/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "videoSHA256": "494a2ffee51c59aa6b73af4dcd25af1b71799f43fba974e2a725bec86e34ae62",
+    "duration": 12.0,
+    "reviewTimes": [
+      2,
+      6,
+      10
+    ],
+    "asset": "manhattan-crossing",
+    "treatment": "Licensed editorial footage and matching cover. Start, middle and end frames inspected."
+  },
+  {
+    "sourceAuthor": "Zenia Diamond",
+    "sourceURL": "https://www.pexels.com/video/stylish-woman-by-the-eiffel-tower-in-summer-36947980/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "videoSHA256": "329d9fc792207b186ae007909b281c5e3d23e8c0e5c81cdb56797a0199c20ada",
+    "duration": 3.583333,
+    "reviewTimes": [
+      0.597,
+      1.792,
+      2.986
+    ],
+    "asset": "seine-summer-style",
+    "treatment": "Licensed editorial footage and matching cover. Start, middle and end frames inspected."
+  },
+  {
+    "sourceAuthor": "Taryn Elliott",
+    "sourceURL": "https://www.pexels.com/video/a-photographer-taking-photos-of-a-bridge-using-a-modern-camera-3772428/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "videoSHA256": "1f2b4bb977b89ffc470acb3c930550ab1a605fe6395979cfa62ca560f38dc97f",
+    "duration": 7.44,
+    "reviewTimes": [
+      1.24,
+      3.72,
+      6.2
+    ],
+    "asset": "bridge-walk",
+    "treatment": "Licensed editorial footage and matching cover. Start, middle and end frames inspected."
+  },
+  {
+    "asset": "walletOffer",
+    "source": "37-45 slices / Rectangle_150",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "walletGet",
+    "source": "37-45 slices / Group_329",
+    "treatment": "Original raster family."
+  },
+  {
+    "asset": "walletBack",
+    "source": "37-45 wallet recharge artboard, owner-supplied 2x export",
+    "sourceSHA256": "94408dea7d23935b717723bfd10891c22787ecef8e8516fc53e4f8ceb7ad236c",
+    "treatment": "Original 48 by 48 pixel back button at (38, 108). Removed the blue page matte from the outer edge; retained the original arrow."
+  },
+  {
+    "asset": "launchArtwork",
+    "source": "37-45 launch artboard, 2x export",
+    "sourceSHA256": "fad55afa7676ba456e2363f81460d185a9b969257d191c67b6af7904acec1b47",
+    "treatment": "Original gradient and centered brand artwork. Restored the sky behind the design status indicators for the native system status bar."
+  },
+  {
+    "asset": "brandMark",
+    "source": "37-45 slices / travel community logo, 1024 px export",
+    "treatment": "300 px version of the original supplied mark for the account forms."
+  }
+]

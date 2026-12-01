@@ -1,0 +1,31 @@
+# Tati for iPhone
+
+Open `Tati.xcodeproj` and select the shared **Tati** scheme. The app uses SwiftUI, AVFoundation, PhotosUI, StoreKit 1, PDFKit, and native WebRTC. The minimum deployment target is iOS 17. The engineering bundle identifier is `app.tati.travel`. The distribution identifier and signing team are awaiting owner confirmation.
+
+## Design and navigation
+
+The four tabs are Home, Clips, Inbox and Profile. The Home create button starts a recorded clip or a photo journal. The original live discovery and room screens now open the recorded-video grid and player. The native player supports continuous vertical navigation, seek, pause, mute, comments, saves and sharing. One-to-one video calling is a separate action in a private conversation.
+
+See [screen coverage](Docs/Screen-Coverage.md), [artwork provenance](Docs/Artwork.json) and the [initial proposal](output/pdf/Tati-Product-Design.pdf). The current email/password and seven-tier purchase decisions supersede the proposal's older sign-in and economy examples.
+
+## Account and community service
+
+The dedicated project is **Tati** in **Thingtill Org**, Singapore. Its reference is `qoisfflumxokabozhwud`. The iPhone app contains its public URL and publishable key in `Tati/Resources/Service.json`. Credentials with administrative privileges belong only on the server.
+
+The account function validates registration and creates a confirmed email/password account through Supabase Auth. The account function uses the Auth password grant for sign-in. After an invalid-credentials response, a rate-limited server check determines whether the app can offer registration. The confirmation alert displays the submitted email beneath the question. After tapping OK, the traveler can edit the original password and repeat it in a blank secure field. Both registration paths sign in with the chosen password and open the community after the session is ready. Keychain stores the session. Both forms include consent and access to the bundled, versioned agreements. The community and links to shared posts require a signed-in account.
+
+Database migrations and deployed function sources are under `supabase/`. The public catalog currently has four editorial travel clips. Their licensed, individually reviewed video files and matching covers ship with the app. Supabase determines which works appear in the catalog. User posts and profile media use private Storage and signed access. Private message photos and voice notes use a separate restricted bucket. Publish submissions enter the review queue. An authorized moderator sets the post's review state to published or declined in the backend.
+
+## Services and configuration
+
+- **AI travel plans.** Each request has a dedicated consent alert showing the exact question. Only that question and the service's travel instructions go to Groq. The function returns HTTP 204 on a HEAD request when the server has a nonempty `GROQ_API_KEY`. A provider response and an itinerary require a successful authenticated POST. A saved plan is private.
+- **Private video.** Calls use Supabase for signaling and native WebRTC for media. The call UI shows a connected state after the peer connection succeeds and a remote video track is available. Foreground invitations are supported. Configure an owner-operated TURN relay using the `TATI_TURN_URL` and `TATI_TURN_SECRET` server secrets for networks that need relay traversal. The service issues short-lived relay credentials. With no relay configured, calls depend on direct network connectivity. Background call notifications and PushKit are outside this implementation.
+- **Recharge.** Profile → My Wallet opens seven Diamond packages. GET selects a package and Continue confirms its quantity and the current StoreKit price before opening Apple’s payment sheet. When Apple has no offer, the disabled row shows the configured US reference price. The app checks the selected amount against the dedicated server catalog before payment. The receipt service verifies the app, account, environment, product, quantity and transaction before crediting the wallet once. Apple sandbox purchases use a separate balance and activity history. Gifts spend production Diamonds. Unverified transactions stay queued for retry when the purchasing account opens or refreshes its wallet. The optional local catalog in `Configuration/TatiDiamonds.storekit` is separate from the Apple-backed shared Run scheme. Xcode fixture receipts cannot fund either server wallet.
+- **Check-in.** The seven-day UTC calendar records consecutive daily stamps with one claim per account and day. A new account starts with an empty balance and inventory. Reward quantities and earning rules are pending product configuration.
+- **Agreements.** The native PDF reader opens bundled copies from both account forms and Settings. Editable English sources are in `Docs/Agreements`. The operator and contact email remain unspecified at the owner's request. No public legal URLs were published.
+
+## Verification
+
+On December 1, 2026, the Debug build was compiled, installed and launched on Tati QA (iPhone 17 Pro, iOS 26.3). The Home Screen icon and the full-bleed welcome artwork were checked against the supplied travel designs. Tapping Log in opened the email and password form with the original smile logo. Back returned to the welcome screen. On the same simulator, opening a shared post link while signed out stayed at the account entry screen. The sign-in and registration forms had no guest action. Using a new QA email opened the one-question registration alert. The first secure field contained the original password and could be edited. The second field started empty. A mismatch showed a retry alert. Confirming the edited password registered the QA account, established its session and displayed the success alert over Home. The account endpoint returned a credential error for an incorrect password on that registered account. Two-device calls and Apple purchases remain unverified.
+
+Earlier checks covered source parsing, project and scheme configuration, assets, agreement PDFs, public catalog access, private message restrictions, wallet credit permissions, the seven configured tiers and row-level security. The deployed planner's configuration probe returned HTTP 204.
