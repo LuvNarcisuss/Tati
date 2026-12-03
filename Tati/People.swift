@@ -659,6 +659,7 @@ struct InboxScreen: View {
 struct ChatScreen: View {
   let peer: UUID
   @EnvironmentObject var store: TravelStore
+  @Environment(\.scenePhase) private var scenePhase
   @State private var draft = ""
   @State private var op = UUID()
   @State private var sending = false
@@ -666,7 +667,7 @@ struct ChatScreen: View {
     let thread = store.messages.filter { $0.owner == peer || $0.recipient == peer }
     let latest = thread.first
     let needsRead = latest?.marked_unread == true || thread.contains { $0.owner == peer && $0.read_at == nil }
-    let readThrough = needsRead ? latest?.id : nil
+    let readThrough = needsRead && scenePhase == .active && store.path.last == .chat(peer) ? latest?.id : nil
     return VStack {
       ScrollViewReader { proxy in
         ScrollView {

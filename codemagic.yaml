@@ -1,22 +1,22 @@
 workflows:
-  mina-ios-app-store: &mina_app_store
-    name: MiNa iOS App Store
+  tati-ios-app-store: &tati_app_store
+    name: Tati iOS App Store
     max_build_duration: 120
     instance_type: mac_mini_m2
 
     integrations:
-      app_store_connect: MiNa
+      app_store_connect: Tati
 
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.mina.bedtime
+        bundle_identifier: &tati_bundle_id app.tati.travel
 
       vars:
-        BUNDLE_ID: "com.mina.bedtime"
-        XCODE_PROJECT: "ios/MiNa.xcodeproj"
-        XCODE_SCHEME: "MiNa"
-        APP_STORE_APPLE_ID: "6839543175"
+        BUNDLE_ID: *tati_bundle_id
+        XCODE_PROJECT: "Tati.xcodeproj"
+        XCODE_SCHEME: "Tati"
+        APP_STORE_APPLE_ID: "6842363721"
 
       xcode: "26.5"
 
@@ -34,11 +34,10 @@ workflows:
             echo "ERROR: Missing shared scheme: $SCHEME_PATH. Commit this file to Git." >&2
             exit 1
           fi
-          if ! grep -Fq \
-            -e "PRODUCT_BUNDLE_IDENTIFIER = \"$BUNDLE_ID\";" \
-            -e "PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;" \
-            "$XCODE_PROJECT/project.pbxproj"; then
-            echo "ERROR: Bundle ID $BUNDLE_ID was not found in $XCODE_PROJECT/project.pbxproj." >&2
+          RELEASE_BUNDLE_ID="$(xcode-project detect-bundle-id \
+            --project "$XCODE_PROJECT" --target "$XCODE_SCHEME" --config Release)"
+          if [[ "$RELEASE_BUNDLE_ID" != "$BUNDLE_ID" ]]; then
+            echo "ERROR: Release bundle ID '$RELEASE_BUNDLE_ID' differs from signing bundle ID '$BUNDLE_ID'." >&2
             exit 1
           fi
           echo "Verified $XCODE_PROJECT, shared scheme $XCODE_SCHEME and bundle ID $BUNDLE_ID."
@@ -46,8 +45,9 @@ workflows:
       - name: Set up App Store signing
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR/$(dirname "$XCODE_PROJECT")"
+          cd "$CM_BUILD_DIR"
           xcode-project use-profiles \
+            --project "$XCODE_PROJECT" \
             --archive-method app-store \
             --custom-export-options '{"manageAppVersionAndBuildNumber":false}'
 
@@ -71,7 +71,7 @@ workflows:
           fi
 
           echo "Using build number: $NEXT_BUILD_NUMBER"
-          echo "MINA_BUILD_NUMBER=$NEXT_BUILD_NUMBER" >> "$CM_ENV"
+          echo "TATI_BUILD_NUMBER=$NEXT_BUILD_NUMBER" >> "$CM_ENV"
 
       - name: Build signed IPA
         script: |
@@ -81,7 +81,7 @@ workflows:
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME" \
             --config Release \
-            --archive-xcargs "CURRENT_PROJECT_VERSION=$MINA_BUILD_NUMBER" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$TATI_BUILD_NUMBER" \
             --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
 
     artifacts:
@@ -92,12 +92,11 @@ workflows:
 
     publishing:
       app_store_connect:
-        # Upload the signed IPA using the MiNa integration.
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
 
-  mina-ios-signing-validation:
-    <<: *mina_app_store
-    name: MiNa signing validation
+  tati-ios-signing-validation:
+    <<: *tati_app_store
+    name: Tati signing validation
     publishing: {}

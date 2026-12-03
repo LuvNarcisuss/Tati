@@ -1,6 +1,10 @@
 # Tati for iPhone
 
-Open `Tati.xcodeproj` and select the shared **Tati** scheme. The app uses SwiftUI, AVFoundation, PhotosUI, StoreKit 1, PDFKit, and native WebRTC. The minimum deployment target is iOS 17. The engineering bundle identifier is `app.tati.travel`. The distribution identifier and signing team are awaiting owner confirmation.
+Open `Tati.xcodeproj` and select the shared **Tati** scheme. The app uses SwiftUI, AVFoundation, PhotosUI, StoreKit 1, PDFKit, and native WebRTC. The minimum deployment target is iOS 17. The project bundle identifier is `app.tati.travel`.
+
+## Codemagic distribution
+
+Run **Tati iOS App Store** to archive the Release scheme with Xcode 26.5 and upload the signed IPA through the **Tati** App Store Connect integration. The workflow reads the latest TestFlight build number for Apple ID `6842363721`. The app record and the App Store provisioning profile must both use `app.tati.travel`, and Codemagic must have the matching distribution certificate and private key. After Apple processes the upload, the build appears in TestFlight. Review submission is manual. **Tati signing validation** builds the signed IPA and skips the upload.
 
 ## Design and navigation
 
