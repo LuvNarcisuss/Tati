@@ -1,0 +1,279 @@
+{
+  "date": "2026-12-02",
+  "device": "Tati QA",
+  "model": "iPhone 17 Pro",
+  "runtime": "iOS 26.3",
+  "udid": "F6EA5B87-CFC7-4933-BEBD-CAE4DC33F488",
+  "xcode": "26.3 (17C529)",
+  "baseCommit": "1b9e679",
+  "uncommittedSourceIncluded": true,
+  "originalExecutableSHA256": "a74464dd6403edd9c624340b396739c85f489c66efbf5984e100872ff58ba3b1",
+  "originalDebugDylibSHA256": "6bcbf0668558e30307c38ef4a58df06bfcae4fd9442e259459802eb84676d3e5",
+  "totals": {
+    "executions": 46,
+    "passed": 28,
+    "failed": 18,
+    "skipped": 0
+  },
+  "batches": [
+    {
+      "resultBundle": "Account",
+      "executions": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failedCases": []
+    },
+    {
+      "resultBundle": "Features",
+      "executions": 8,
+      "passed": 4,
+      "failed": 4,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test10DiscoveryAndJournal()",
+          "reason": "failed: caught error: \"missing(\"Destination in planner\")\""
+        },
+        {
+          "case": "test11Clips()",
+          "reason": "failed: caught error: \"missing(\"Playback time advanced\")\""
+        },
+        {
+          "case": "test13ComposerAndDrafts()",
+          "reason": "failed: caught error: \"missing(\"Journal caption\")\""
+        },
+        {
+          "case": "test16LocalStoreKit()",
+          "reason": "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\")"
+        }
+      ]
+    },
+    {
+      "resultBundle": "Deep",
+      "executions": 6,
+      "passed": 3,
+      "failed": 3,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test21Player()",
+          "reason": "Failed to get matching snapshot: No matches found for Element at index 8 from input {(\n    StaticText,\n    StaticText,\n    StaticText,\n    StaticText,\n    StaticText,\n    StaticText,\n    StaticText,\n    StaticText\n)}"
+        },
+        {
+          "case": "test24Media()",
+          "reason": "Failed to tap \"Done\" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '\"Done\" IN identifiers'`, given input App element pid: 14572"
+        },
+        {
+          "case": "test25VideoCut()",
+          "reason": "failed: caught error: \"missing(\"Import test video\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "More",
+      "executions": 6,
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test31PendingAndDraft()",
+          "reason": "failed: caught error: \"missing(\"Draft editor\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "StoreKit",
+      "executions": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "testAppHostedLocalStoreKit()",
+          "reason": "XCTAssertEqual failed: (\"0\") is not equal to (\"7\")"
+        }
+      ]
+    },
+    {
+      "resultBundle": "StoreKitConfigured",
+      "executions": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failedCases": []
+    },
+    {
+      "resultBundle": "FinalFeatures",
+      "executions": 5,
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test41ShareAndDeepLink()",
+          "reason": "Runner process killed"
+        }
+      ]
+    },
+    {
+      "resultBundle": "GiftAndFixtures",
+      "executions": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test90RemoveOnlyGeneratedLibraryAssets()",
+          "reason": "failed: caught error: \"missing(\"Isolated test runner photo permission\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "Lifecycle",
+      "executions": 3,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test90RemoveOnlyGeneratedLibraryAssets()",
+          "reason": "Asynchronous wait failed: Exceeded timeout of 8 seconds, with unfulfilled expectations: \"Library permission\"."
+        }
+      ]
+    },
+    {
+      "resultBundle": "RegistrationMedia",
+      "executions": 3,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test50DirectSignupAndPhotoOrdering()",
+          "reason": "failed: caught error: \"missing(\"Direct registration reuses deleted QA email\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "DirectRegistration",
+      "executions": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test50DirectSignupAndPhotoOrdering()",
+          "reason": "failed: caught error: \"missing(\"Direct registration reuses deleted QA email\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "PhotoOrdering",
+      "executions": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test51PhotoOrdering()",
+          "reason": "Failed to not hittable: Button, {{297.0, 70.0}, {30.0, 29.7}}, label: 'Create a post'"
+        }
+      ]
+    },
+    {
+      "resultBundle": "IsolatedChecks",
+      "executions": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test51PhotoOrdering()",
+          "reason": "failed: caught error: \"missing(\"Two photo menus\")\""
+        }
+      ]
+    },
+    {
+      "resultBundle": "FinalOrdering",
+      "executions": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test51PhotoOrdering()",
+          "reason": "Failed to not hittable: Button, {{297.0, 70.0}, {30.0, 29.7}}, label: 'Create a post'"
+        }
+      ]
+    },
+    {
+      "resultBundle": "FreshMedia",
+      "executions": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "failedCases": [
+        {
+          "case": "test52FreshMedia()",
+          "reason": "Failed to not hittable: Button, {{297.0, 70.0}, {30.0, 29.7}}, label: 'Create a post'"
+        }
+      ]
+    },
+    {
+      "resultBundle": "SavedPhotoMenus",
+      "executions": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failedCases": []
+    }
+  ],
+  "observations": {
+    "directRegistrationKeyboardEntryFailures": 2,
+    "diagnosticCharactersEnteredPerSecureField": 12,
+    "diagnosticSwiftValuesAtSubmit": [
+      1,
+      1
+    ],
+    "publishedJournals": 7,
+    "publishedClips": 8,
+    "giftEligiblePublishedClips": 0,
+    "observedClipPositions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8
+    ],
+    "ordinaryAppleOffersEnabled": 0,
+    "localOffersWithPrices": 7,
+    "localTransactionServerBalanceChange": {
+      "Production": 0,
+      "Sandbox": 0
+    },
+    "savedRowsForOnePlannerAnswer": 2,
+    "reportedQACommentRowsVisibleBeforeDeletion": 1,
+    "pendingSubmittedClipSeconds": 60,
+    "sourceClipSeconds": 66,
+    "receivingAccountReadTimestampConfirmed": true,
+    "savedTwoPhotoDraft": {
+      "reopenedPhotoCount": 2,
+      "moveToFrontChangedFirstThumbnail": true,
+      "remainingPhotoPreviewAfterRemoval": true
+    }
+  },
+  "cleanup": {
+    "qaMailboxesVerifiedAbsent": 2,
+    "qaReportsForTestedCommentRemaining": 0,
+    "originalQACommentsForTestedCommentRemaining": 0,
+    "generatedSimulatorPhotoFixturesRemoved": true,
+    "temporarySimulatorInstallationsRemoved": 3,
+    "originalSimulatorAppPresent": true
+  }
+}

@@ -15,7 +15,8 @@ struct Session: Codable {
 
 @MainActor
 final class TravelService {
-  static let revision = "tati-2026-12-01"
+  static let revision = "tati-2026-12-02"
+  private enum MessageWriteError: Error { case permissionDenied }
   private struct Config: Decodable {
     let url: URL
     let publishableKey: String
@@ -108,9 +109,13 @@ final class TravelService {
       parts.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
     }
     guard let url = parts.url else { throw Issue.message("This request could not be opened.") }
-    var req = URLRequest(url: url, timeoutInterval: bytes == nil ? 30 : 120)
+    let timeout: TimeInterval = path == "functions/v1/trip-planner" || bytes != nil ? 120 : 30
+    var req = URLRequest(url: url, timeoutInterval: timeout)
     req.httpMethod = method
     req.setValue(config.publishableKey, forHTTPHeaderField: "apikey")
+    if path.hasPrefix("rest/v1/") {
+      req.setValue("social-travel-v1", forHTTPHeaderField: "X-Tati-Media-Packs")
+    }
     if let bearer { req.setValue("Bearer " + bearer, forHTTPHeaderField: "Authorization") }
     if let prefer { req.setValue(prefer, forHTTPHeaderField: "Prefer") }
     if let json {
@@ -133,12 +138,17 @@ final class TravelService {
         throw SignInError.registrationAvailable
       }
       let text = failure?["message"] as? String
+      if text == Issue.mutualContact.errorDescription { throw Issue.mutualContact }
+      if path == "rest/v1/messages", method == "POST", http.statusCode == 403,
+        failure?["code"] as? String == "42501" {
+        throw MessageWriteError.permissionDenied
+      }
       if path.hasPrefix("functions/"), let text, text.count < 155 { throw Issue.message(text) }
       if path == "auth/v1/token" {
         throw Issue.message("Please check your email and password, or sign in again.")
       }
       if text == "Insufficient Diamonds" {
-        throw Issue.message("You do not have enough Diamonds for this gift.")
+        throw Issue.message("You do not have enough Diamonds for this request.")
       }
       switch http.statusCode {
       case 401: throw Issue.message("Please sign in again.")
@@ -162,9 +172,8 @@ final class TravelService {
       "functions/v1/travel-account", "POST", [:],
       ["action": "register", "email": email, "password": password, "consent": Self.revision], nil)
   }
-  func diamondWallet(in environment: WalletEnvironment) async throws -> DiamondWallet {
-    let data = try await request("rest/v1/rpc/diamond_wallet", "POST",
-                                 json: ["wallet_environment": environment.rawValue])
+  func diamondWallet() async throws -> DiamondWallet {
+    let data = try await request("rest/v1/rpc/diamond_wallet", "POST", json: [:])
     return try JSONDecoder().decode(DiamondWallet.self, from: data)
   }
 
@@ -190,9 +199,21 @@ final class TravelService {
   }
   func insert(_ table: String, _ values: [String: Any], ignoreDuplicate: Bool = false) async throws
   {
-    _ = try await request(
-      "rest/v1/" + table, "POST", json: values,
-      prefer: ignoreDuplicate ? "resolution=ignore-duplicates,return=minimal" : "return=minimal")
+    let account = session?.user.id
+    do {
+      _ = try await request(
+        "rest/v1/" + table, "POST", json: values,
+        prefer: ignoreDuplicate ? "resolution=ignore-duplicates,return=minimal" : "return=minimal")
+    } catch MessageWriteError.permissionDenied {
+      guard let account, session?.user.id == account else { throw CancellationError() }
+      if let id = values["recipient"] as? String, let recipient = UUID(uuidString: id),
+        try await canContact(recipient) == false { throw Issue.mutualContact }
+      throw Issue.message("This message could not be sent.")
+    }
+  }
+  func canContact(_ peer: UUID) async throws -> Bool {
+    let data = try await request("rest/v1/rpc/can_contact", "POST", json: ["peer": peer.key])
+    return try JSONDecoder().decode(Bool.self, from: data)
   }
   func remove(_ table: String, _ query: [String: String]) async throws {
     _ = try await request("rest/v1/" + table, "DELETE", query: query)

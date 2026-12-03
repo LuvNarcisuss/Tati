@@ -426,7 +426,7 @@ struct Composer: View {
         draft = Draft()
         Notices.show(
           "Submitted for review", "You can check your post in Profile.",
-          choices: [.init(title: "OK") { dismiss() }])
+          onDismiss: { dismiss() })
         try await store.refresh()
       } catch { Notices.error(error) }
     }

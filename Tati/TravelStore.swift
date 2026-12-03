@@ -8,24 +8,59 @@ enum Notices {
     var style: UIAlertAction.Style = .default
     var run: () -> Void = {}
   }
-  private static var queue: [(String, String, [Choice])] = []
+  private struct Notice {
+    let title: String
+    let message: String
+    let secureFields: [(placeholder: String, value: Binding<String>)]
+    let choices: [Choice]
+    let onDismiss: () -> Void
+  }
+
+  private final class OutsideTap: UITapGestureRecognizer, UIGestureRecognizerDelegate {
+    private weak var alert: UIAlertController?
+    private let onDismiss: () -> Void
+
+    init(alert: UIAlertController, onDismiss: @escaping () -> Void) {
+      self.alert = alert
+      self.onDismiss = onDismiss
+      super.init(target: nil, action: nil)
+      addTarget(self, action: #selector(closeAlert))
+      delegate = self
+      cancelsTouchesInView = false
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+      guard let alert, alert.presentedViewController == nil, !alert.isBeingDismissed else { return false }
+      return !alert.view.bounds.contains(touch.location(in: alert.view))
+    }
+
+    @objc private func closeAlert() {
+      guard let alert, !alert.isBeingDismissed else { return }
+      isEnabled = false
+      alert.dismiss(animated: true, completion: onDismiss)
+    }
+  }
+
+  private static var queue: [Notice] = []
   private static weak var displayed: UIAlertController?
   static func show(
-    _ title: String, _ message: String = "", choices: [Choice] = [.init(title: "OK")]
+    _ title: String, _ message: String = "",
+    secureFields: [(placeholder: String, value: Binding<String>)] = [],
+    choices: [Choice] = [.init(title: "OK")], onDismiss: @escaping () -> Void = {}
   ) {
     if displayed?.title == title && displayed?.message == message { return }
-    guard !queue.contains(where: { $0.0 == title && $0.1 == message }) else { return }
-    queue.append((title, message, choices))
+    guard !queue.contains(where: { $0.title == title && $0.message == message }) else { return }
+    queue.append(Notice(title: title, message: message, secureFields: secureFields, choices: choices, onDismiss: onDismiss))
     presentNext()
   }
-  static func error(_ failure: Error) {
+  static func error(_ failure: Error, title: String = "Something went wrong", onDismiss: @escaping () -> Void = {}) {
     if failure is CancellationError || (failure as? URLError)?.code == .cancelled { return }
     let message =
       (failure as? Issue)?.errorDescription
       ?? ((failure is URLError)
         ? "Check your connection and try again."
         : "This action could not be completed. Please try again.")
-    show("Something went wrong", message)
+    show(title, message, onDismiss: onDismiss)
   }
   private static func presentNext() {
     guard displayed == nil, !queue.isEmpty else { return }
@@ -41,20 +76,38 @@ enum Notices {
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { presentNext() }
       return
     }
-    let (title, message, choices) = queue.removeFirst()
-    let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-    for choice in choices {
+    let notice = queue.removeFirst()
+    let alert = UIAlertController(title: notice.title, message: notice.message, preferredStyle: .alert)
+    for input in notice.secureFields {
+      alert.addTextField { field in
+        field.isSecureTextEntry = true
+        field.placeholder = input.placeholder
+        field.accessibilityLabel = input.placeholder
+        field.text = input.value.wrappedValue
+      }
+    }
+    func finish(_ action: () -> Void = {}) {
+      displayed = nil
+      action()
+      notice.onDismiss()
+      presentNext()
+    }
+    for choice in notice.choices {
       alert.addAction(
-        UIAlertAction(title: choice.title, style: choice.style) { _ in
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            displayed = nil
-            choice.run()
-            presentNext()
+        UIAlertAction(title: choice.title, style: choice.style) { [weak alert] _ in
+          if choice.style != .cancel {
+            for (field, input) in zip(alert?.textFields ?? [], notice.secureFields) {
+              input.value.wrappedValue = field.text ?? ""
+            }
           }
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { finish(choice.run) }
         })
     }
     displayed = alert
-    top.present(alert, animated: true)
+    top.present(alert, animated: true) {
+      guard let container = alert.presentationController?.containerView else { return }
+      container.addGestureRecognizer(OutsideTap(alert: alert) { finish() })
+    }
   }
 }
 
@@ -83,6 +136,8 @@ final class TravelStore: ObservableObject {
   private var channel: Task<Void, Never>?
   private var scope = UUID()
   private var sequence = 0
+  private var countRequest = 0
+  private var relationshipRequest = 0
   private var signed: [String: (URL, Date)] = [:]
 
   func accept(_ url: URL) {
@@ -111,9 +166,76 @@ final class TravelStore: ObservableObject {
   }
   func go(_ screen: Screen) { path.append(screen) }
   func open(_ work: Work) { go(work.isClip ? .player(work.id) : .journal(work.id)) }
-  func name(_ id: UUID?) -> String { travelers.first { $0.id == id }?.name ?? "Traveler" }
-  func byline(_ work: Work) -> String { work.byline ?? name(work.owner) }
+  func name(_ id: UUID?) -> String { travelers.first { $0.id == id }?.nickname ?? "Traveler" }
+  func authorName(_ author: WorkAuthor) -> String {
+    switch author {
+    case .traveler(let id): return name(id)
+    case .contributor(let credit): return credit
+    }
+  }
+  func byline(_ work: Work) -> String { work.author.map(authorName) ?? "Traveler" }
+  var conversations: [InboxConversation] {
+    guard let me else { return [] }
+    var rows: [InboxConversation] = []
+    var indices: [UUID: Int] = [:]
+    for message in messages {
+      let peer = message.owner == me ? message.recipient : message.owner
+      if indices[peer] == nil {
+        indices[peer] = rows.count
+        rows.append(InboxConversation(id: peer, latest: message, unreadCount: 0))
+      }
+      if message.recipient == me, message.read_at == nil, let index = indices[peer] {
+        rows[index].unreadCount += 1
+      }
+    }
+    return rows.filter { $0.latest.pinned } + rows.filter { !$0.latest.pinned }
+  }
+
+  func updateConversation(_ action: ConversationAction, with peer: UUID, through message: UUID) {
+    guard let member = me else { return }
+    let apply = {
+      guard self.me == member else { return }
+      self.perform("inbox." + action.rawValue + "." + message.key) {
+        guard self.me == member else { return }
+        _ = try await self.api.request("rest/v1/rpc/update_inbox_conversation", "POST", json: [
+          "other_person": peer.key, "action": action.rawValue, "through_message": message.key,
+        ])
+        guard self.me == member else { return }
+        try await self.refresh()
+      }
+    }
+    if action == .delete {
+      Notices.show("Delete chat with " + name(peer) + "?",
+        "This clears this chat from your inbox. The other traveler keeps their messages.",
+        choices: [.init(title: "Cancel", style: .cancel),
+                  .init(title: "Delete", style: .destructive, run: apply)])
+    } else {
+      apply()
+    }
+  }
+
   var published: [Work] { works.filter { $0.status == "published" } }
+  var discoveryClips: [Work] {
+    var clips = published.filter(\.isClip)
+    let slots = clips.indices.filter { clips[$0].asset != nil }
+    let editorial = slots.map { clips[$0] }
+    var people = editorial.filter { $0.asset?.hasPrefix("social-") == true }.makeIterator()
+    var destinations = editorial.filter { $0.asset?.hasPrefix("social-") == false }.makeIterator()
+    // Mix the two editorial collections within their slots. Uploaded clips keep their feed positions.
+    for (offset, index) in slots.enumerated() {
+      let next = offset.isMultiple(of: 2)
+        ? people.next() ?? destinations.next()
+        : destinations.next() ?? people.next()
+      if let next { clips[index] = next }
+    }
+    return clips
+  }
+  var challengeCover: String {
+    guard let asset = challenge?.cover_asset,
+      !published.contains(where: { $0.isClip && $0.asset == asset })
+    else { return "hero-grand-canal" }
+    return asset
+  }
   func requireAccount(_ action: () -> Void) {
     if me != nil { action() } else { showAuth = true }
   }
@@ -188,19 +310,19 @@ final class TravelStore: ObservableObject {
       "challenges", query: ["order": "starts_at.desc", "limit": "1"])
     async let posts: [Work] = api.pages("posts", order: "created_at.desc,id")
     async let people: [Traveler] = api.pages("travelers", order: "name,id")
-    async let totals: [Counts] = api.pages("rpc/clip_counts", order: "post")
+    async let totals: [Counts] = api.pages("rpc/work_counts", order: "post")
     async let relationships: [Relationship] = api.pages("follows", order: "owner,target")
     let (p, t, c, r, challenges) = try await (posts, people, totals, relationships, themes)
     async let saved: [Reaction] = api.pages(
       "reactions", order: "post,kind", filters: ["owner": "eq." + account.key])
-    async let inbox: [Letter] = api.pages("messages", order: "created_at.desc,id")
+    async let inbox: [Letter] = api.pages("inbox_messages", order: "created_at.desc,id.desc")
     async let events: [ActivityItem] = api.pages("activity", order: "created_at.desc,id")
     let (mine, letters, notes) = try await (saved, inbox, events)
     guard version == sequence, account == me else { return }
     challenge = challenges.first
     var seenWork = Set<UUID>()
     works = p.filter { seenWork.insert($0.id).inserted }
-    travelers = t
+    travelers = TravelerPresentation.prepare(t)
     counts = Dictionary(c.map { ($0.post, $0) }, uniquingKeysWith: { _, latest in latest })
     links = r
     reactions = mine
@@ -215,13 +337,16 @@ final class TravelStore: ObservableObject {
         "recipient": "eq." + me.key, "state": "eq.ringing",
         "expires_at": "gt." + Date().ISO8601Format(), "limit": "1",
       ])
-    guard let row = rows.first, let offer = row.offer, seenCalls.insert(row.id).inserted else {
+    guard self.me == me, currentCall == nil, let row = rows.first, canContact(row.caller),
+      let offer = row.offer, seenCalls.insert(row.id).inserted else {
       return
     }
+    let route = CallRoute(id: row.id, peer: row.caller, offer: offer, mode: CallMode(incomingOffer: offer))
     Notices.show(
-      "Incoming video call", name(row.caller),
+      route.mode.incomingTitle, name(row.caller),
       choices: [
         .init(title: "Decline", style: .cancel) {
+          guard self.me == me else { return }
           self.perform("decline") {
             _ = try await self.api.request(
               "rest/v1/rpc/update_travel_call", "POST",
@@ -229,11 +354,27 @@ final class TravelStore: ObservableObject {
           }
         },
         .init(title: "Answer") {
-          self.currentCall = CallRoute(id: row.id, peer: row.caller, offer: offer)
+          guard self.me == me, self.currentCall == nil else { return }
+          self.perform("answer" + row.id.key) {
+            try await self.verifyMutualContact(row.caller)
+            guard self.me == me, self.currentCall == nil else { return }
+            self.currentCall = route
+          }
         },
       ])
   }
   func reload() async { do { try await refresh() } catch { Notices.error(error) } }
+  func refreshCounts(for work: UUID) async throws {
+    guard let account = me, !loading else { return }
+    countRequest += 1
+    let request = countRequest, version = sequence
+    let rows: [Counts] = try await api.list("rpc/work_counts",
+      query: ["post": "eq." + work.key, "limit": "1"])
+    try Task.checkCancellation()
+    guard account == me, version == sequence, request == countRequest else { return }
+    if counts[work] != rows.first { counts[work] = rows.first }
+  }
+
   func media(_ file: String) async throws -> URL {
     if let (url, expires) = signed[file], expires > Date() { return url }
     let current = scope
@@ -263,6 +404,40 @@ final class TravelStore: ObservableObject {
     }
   }
   func follows(_ user: UUID) -> Bool { links.contains { $0.owner == me && $0.target == user } }
+  func canContact(_ peer: UUID) -> Bool {
+    guard let me, peer != me, follows(peer) else { return false }
+    return links.contains { $0.owner == peer && $0.target == me }
+  }
+
+  func requireMutualContact(_ peer: UUID) throws {
+    guard canContact(peer) else { throw Issue.mutualContact }
+  }
+
+  func verifyMutualContact(_ peer: UUID) async throws {
+    guard let account = me, peer != account else { throw Issue.mutualContact }
+    let allowed = try await api.canContact(peer)
+    guard me == account else { throw CancellationError() }
+    if allowed != canContact(peer) { try? await refreshRelationships(for: account) }
+    guard me == account else { throw CancellationError() }
+    guard allowed else { throw Issue.mutualContact }
+  }
+
+  func refreshRelationships(for person: UUID) async throws {
+    guard let account = me, !loading else { return }
+    relationshipRequest += 1
+    let request = relationshipRequest, version = sequence
+    let ids = person == account ? account.key : account.key + "," + person.key
+    let rows: [Relationship] = try await api.pages("follows", order: "owner,target",
+      filters: ["or": "(owner.in.(" + ids + "),target.in.(" + ids + "))"])
+    try Task.checkCancellation()
+    guard account == me, version == sequence, request == relationshipRequest else { return }
+    func isRelevant(_ edge: Relationship) -> Bool {
+      edge.owner == person || edge.target == person || edge.owner == account || edge.target == account
+    }
+    guard Set(links.filter(isRelevant)) != Set(rows) else { return }
+    links = links.filter { !isRelevant($0) } + rows
+  }
+
   func follow(_ user: UUID) {
     requireAccount {
       guard let owner = me, owner != user else { return }
@@ -278,7 +453,7 @@ final class TravelStore: ObservableObject {
       }
     }
   }
-  func report(_ id: UUID, kind: String) {
+  func report(_ id: UUID, kind: String, onAccepted: @escaping () async throws -> Void = {}) {
     requireAccount {
       guard let owner = me else { return }
       let reasons = [
@@ -291,6 +466,16 @@ final class TravelStore: ObservableObject {
             self.perform("report") {
               try await self.api.insert(
                 "reports", ["owner": owner.key, "subject": id.key, "kind": kind, "reason": reason])
+              guard self.me == owner else { return }
+              if kind == "post" {
+                self.works.removeAll { $0.id == id }
+                switch self.path.last {
+                case .player, .journal: self.path.removeLast()
+                default: break
+                }
+              }
+              try await onAccepted()
+              try await self.refresh()
               Notices.show("Report received")
             }
           }
@@ -311,6 +496,7 @@ final class TravelStore: ObservableObject {
               self.signed.removeAll()
               self.path.removeAll()
               try await self.refresh()
+              Notices.show("Traveler blocked")
             }
           },
         ])
@@ -324,7 +510,7 @@ final class TravelStore: ObservableObject {
           let socket = URLSession.shared.webSocketTask(with: url)
           socket.resume()
           defer { socket.cancel(with: .goingAway, reason: nil) }
-          let config: [[String: String]] = ["messages", "activity", "private_calls"].map {
+          let config: [[String: String]] = ["messages", "conversation_preferences", "activity", "private_calls"].map {
             ["event": "*", "schema": "public", "table": $0]
           }
           let join: [String: Any] = [
@@ -350,6 +536,15 @@ final class TravelStore: ObservableObject {
               {
                 if frame["event"] as? String == "postgres_changes" || frame["ref"] as? String == "1"
                 {
+                  // Renewing a ringing invitation changes only its expiry.
+                  if let payload = frame["payload"] as? [String: Any],
+                    let change = payload["data"] as? [String: Any],
+                    change["table"] as? String == "private_calls", change["type"] as? String == "UPDATE",
+                    let row = change["record"] as? [String: Any], row["state"] as? String == "ringing"
+                  {
+                    try await self.invitations()
+                    continue
+                  }
                   try await self.refresh()
                   try await self.invitations()
                 }

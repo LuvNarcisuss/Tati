@@ -1,98 +1,177 @@
+import CryptoKit
 import SwiftUI
+
+private struct PlanOption: Decodable, Identifiable, Equatable {
+  let id: UUID
+  let title: String
+  let body: String
+}
+private struct PlannerTurn: Decodable, Identifiable, Equatable {
+  let id: UUID
+  let question: String
+  let answers: [PlanOption]
+}
+private struct PlannerPrice: Decodable, Identifiable {
+  let options: Int
+  let diamonds: Int
+  var id: Int { options }
+}
 
 struct PlannerScreen: View {
   let place: String
-  @EnvironmentObject var store: TravelStore
+  @EnvironmentObject private var store: TravelStore
+  @FocusState private var editing: Bool
   @State private var question = ""
-  @State private var answer = ""
-  @State private var sent = ""
-  @State private var busy = false
-  private let prompts = [
-    "How can I find quiet places to explore?", "What should I pack for a weekend trip?",
-    "Plan a walk with time for travel photos.",
-  ]
+  @State private var turns: [PlannerTurn] = []
+  @State private var prices: [PlannerPrice] = []
+  @State private var count = 1
+  @State private var saved = Set<UUID>()
+  @State private var sending = false
+  @State private var loading = true
+  private let prompts = ["How can I find quiet places to explore?", "What should I pack for a weekend trip?",
+                         "Plan a walk with time for travel photos."]
+  private var price: PlannerPrice? { prices.first { $0.options == count } }
+
   var body: some View {
-    VStack {
+    VStack(spacing: 0) {
       ScrollView {
-        VStack(alignment: .leading, spacing: 14) {
-          HStack {
-            VStack(alignment: .leading) {
+        LazyVStack(alignment: .leading, spacing: 18) {
+          if turns.isEmpty {
+            HStack {
               Text("Trip Planner").font(.largeTitle.bold())
-              Text("Where would you like to go?")
+              Spacer()
+              Icon("planner", 72)
             }
-            Spacer()
-            Icon("planner", 88)
+            ForEach(prompts, id: \.self) { prompt in
+              Button { question = prompt } label: {
+                Text(prompt).frame(maxWidth: .infinity, alignment: .leading).travelField()
+              }
+            }
           }
-          if answer.isEmpty {
-            ForEach(prompts, id: \.self) { p in
-              Button {
-                question = p
-              } label: {
-                Text(p).frame(maxWidth: .infinity, alignment: .leading).padding(12).background(
-                  Palette.sand.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+          ForEach(turns.reversed()) { turn in
+            VStack(alignment: .leading, spacing: 10) {
+              Text(turn.question).font(.headline)
+              ForEach(turn.answers) { option in
+                VStack(alignment: .leading, spacing: 6) {
+                  Text(option.title).bold()
+                  Text(option.body).textSelection(.enabled)
+                  Button(saved.contains(option.id) ? "Saved" : "Save itinerary") { save(option) }
+                    .disabled(saved.contains(option.id) || store.busy.contains(option.id.key))
+                }.frame(maxWidth: .infinity, alignment: .leading).travelField()
               }
-            }
-          } else {
-            Text(sent).foregroundStyle(.white).padding().background(
-              .black, in: RoundedRectangle(cornerRadius: 14))
-            Text(answer).travelField().textSelection(.enabled)
-            Button("Save itinerary") {
-              store.requireAccount {
-                guard let id = store.me else { return }
-                store.perform("savePlan") {
-                  try await store.api.insert(
-                    "plans", ["owner": id.key, "title": String(sent.prefix(100)), "body": answer])
-                  Notices.show("Itinerary saved")
-                }
-              }
-            }
+            }.id(turn.id)
           }
         }.padding()
-      }
-      HStack {
-        TextField("Ask about your trip", text: $question, axis: .vertical).lineLimit(1...4)
-          .travelField()
-        IconButton(art: "send", label: "Send question") { ask() }.disabled(busy)
-      }.padding()
-    }.onAppear {
-      if question.isEmpty && !place.isEmpty { question = "Plan a two-day trip to " + place + "." }
+      }.scrollDismissesKeyboard(.interactively)
+        .refreshable { await reload() }
+
+      VStack(alignment: .leading, spacing: 8) {
+        if sending { Text("Generating plans…").font(.footnote).accessibilityAddTraits(.updatesFrequently) }
+        if !prices.isEmpty {
+          Picker("Number of alternative plans", selection: $count) {
+            ForEach(prices) { tier in
+              Text("\(tier.options) \(tier.options == 1 ? "plan" : "plans") · \(tier.diamonds) ♦").tag(tier.options)
+                .accessibilityLabel("\(tier.options) plans for \(tier.diamonds) Diamonds")
+            }
+          }.pickerStyle(.segmented)
+        } else if !loading {
+          Button("Reload planner") { Task { await reload() } }
+        }
+        HStack {
+          TextField("Ask about your trip", text: $question, axis: .vertical)
+            .lineLimit(1...4).focused($editing).travelField()
+          IconButton(art: "send", label: "Send question") { ask() }
+            .disabled(price == nil || question.clean.isEmpty || loading)
+        }
+      }.disabled(sending).padding()
     }.navigationTitle("Travel Planner")
-  }
-  private func ask() {
-    store.requireAccount {
-      guard !question.clean.isEmpty, question.count <= 3000 else {
-        Notices.show("Check your question", "Enter a travel question of up to 3,000 characters.")
-        return
+      .task {
+        if question.isEmpty && !place.isEmpty { question = "Plan a two-day trip to " + place + "." }
+        await reload()
       }
-      let approvedQuestion = question.clean
-      Notices.show(
-        "Send this question to Groq?",
-        "Only the text below will be shared to generate an itinerary. Remove personal details before sending.\n\n"
-          + approvedQuestion,
-        choices: [
-          .init(title: "Cancel", style: .cancel),
-          .init(title: "Send question") { send(approvedQuestion) },
-        ])
+  }
+
+  private func reload() async {
+    guard let owner = store.me, !sending else { return }
+    loading = true
+    defer { loading = false }
+    do {
+      async let catalog: [PlannerPrice] = store.api.list("planner_prices", query: ["order": "options"])
+      async let history: [PlannerTurn] = store.api.pages("rpc/planner_history", order: "created_at,id")
+      struct SavedID: Decodable { let id: UUID }
+      async let ids: [SavedID] = store.api.pages("plans", order: "id", filters: ["select": "id"])
+      let (tiers, results, favorites) = try await (catalog, history, ids)
+      guard store.me == owner, !sending else { return }
+      prices = tiers
+      turns = results
+      saved = Set(favorites.map(\.id))
+    } catch { Notices.error(error) }
+  }
+
+  private func ask() {
+    guard let price, !sending, !loading else { return }
+    let text = question.clean
+    guard !text.isEmpty, text.count <= 3000 else {
+      Notices.show("Check your question", "Enter a travel question of up to 3,000 characters.")
+      return
+    }
+    let quantity = price.options == 1 ? "1 complete plan" : "\(price.options) complete alternatives"
+    editing = false
+    Notices.show("Generate \(quantity)?",
+      "\(price.diamonds) Diamonds will be charged when all plans are ready. Only this question is shared with Groq. Remove personal details before sending.\n\n" + text,
+      choices: [.init(title: "Cancel", style: .cancel), .init(title: "Generate for \(price.diamonds) Diamonds") {
+        send(text, price: price)
+      }])
+  }
+
+  private func send(_ text: String, price: PlannerPrice) {
+    guard let owner = store.me, !sending else { return }
+    let key = "Tati.planner.pending." + owner.key
+    let fingerprint = SHA256.hash(data: Data("\(price.options)/\(price.diamonds)/\(text)".utf8))
+      .map { String(format: "%02x", $0) }.joined()
+    let previous = UserDefaults.standard.dictionary(forKey: key) as? [String: String]
+    let id = previous?["fingerprint"] == fingerprint
+      ? UUID(uuidString: previous?["id"] ?? "") ?? UUID() : UUID()
+    UserDefaults.standard.set(["fingerprint": fingerprint, "id": id.key], forKey: key)
+    sending = true
+    editing = false
+    Task {
+      defer { sending = false }
+      do {
+        struct Result: Decodable { let answers: [PlanOption] }
+        let data = try await store.api.request("functions/v1/trip-planner", "POST",
+          json: ["request_id": id.key, "question": text, "options": price.options, "diamonds": price.diamonds,
+                 "price_consent": true, "consent": "share-this-question-with-groq"])
+        let result = try JSONDecoder().decode(Result.self, from: data)
+        guard store.me == owner else { return }
+        if !turns.contains(where: { $0.id == id }) {
+          turns.append(PlannerTurn(id: id, question: text, answers: result.answers))
+        }
+        if (UserDefaults.standard.dictionary(forKey: key)?["id"] as? String) == id.key {
+          UserDefaults.standard.removeObject(forKey: key)
+        }
+        question = ""
+        do { try await PurchaseCatalog.shared.loadWallet() }
+        catch {
+          if store.me == owner { Notices.show("Plans ready", "Open your wallet to refresh your Diamond balance.") }
+        }
+      } catch { if store.me == owner { Notices.error(error) } }
     }
   }
-  private func send(_ text: String) {
-    guard !busy else { return }
-    busy = true
-    Task {
-      defer { busy = false }
-      do {
-        struct Response: Decodable { let text: String }
-        let data = try await store.api.request(
-          "functions/v1/trip-planner", "POST",
-          json: ["question": text, "consent": "share-this-question-with-groq"])
-        let output = try JSONDecoder().decode(Response.self, from: data)
-        sent = text
-        answer = output.text
-        question = ""
-      } catch { Notices.error(error) }
+
+  private func save(_ option: PlanOption) {
+    guard let owner = store.me, !saved.contains(option.id) else { return }
+    store.perform(option.id.key) {
+      try await store.api.insert("plans",
+        ["id": option.id.key, "owner": owner.key, "title": option.title, "body": option.body],
+        ignoreDuplicate: true)
+      guard store.me == owner else { return }
+      saved.insert(option.id)
+      Notices.show("Itinerary saved")
     }
   }
 }
+
 struct SavedPlans: View {
   @EnvironmentObject var store: TravelStore
   @State private var plans: [Plan] = []
@@ -116,101 +195,6 @@ struct SavedPlans: View {
         }
       }.padding()
     }.navigationTitle("My Plans").task { do { try await load() } catch { Notices.error(error) } }
-  }
-}
-let giftNames = ["Heart", "Crown", "Music", "Guitar", "Chest", "Car", "Unicorn", "Cake"]
-struct GiftsScreen: View {
-  let work: UUID
-  @EnvironmentObject var store: TravelStore
-  @State private var selected = "Heart"
-  @State private var amount = 1
-  @State private var balance = 0
-  @State private var items: [OwnedGift] = []
-  @State private var receipt = UUID()
-  private var held: Int { items.first { $0.gift == selected }?.quantity ?? 0 }
-  private var unit: Int { giftNames.prefix(4).contains(selected) ? 50 : 100 }
-  private var cost: Int { max(0, amount - held) * unit }
-  func load() async throws {
-    balance = try await store.api.diamondWallet(in: .production).balance
-    items = try await store.api.list("inventory")
-  }
-  var body: some View {
-    VStack(spacing: 18) {
-      LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4)) {
-        ForEach(giftNames, id: \.self) { name in
-          Button {
-            selected = name
-            receipt = UUID()
-          } label: {
-            VStack {
-              Icon("gift" + name, 54)
-              Text(name).font(.caption)
-              HStack(spacing: 3) {
-                Icon("diamond", 14)
-                Text(giftNames.prefix(4).contains(name) ? "50" : "100")
-              }.font(.caption2)
-            }.padding(5).background(
-              selected == name ? Color.white : .clear, in: RoundedRectangle(cornerRadius: 13))
-          }
-        }
-      }
-      Stepper("Quantity   \(amount)", value: $amount, in: 1...99).onChange(of: amount) { _, _ in
-        receipt = UUID()
-      }
-      Text("Balance  \(balance) Diamonds").frame(maxWidth: .infinity, alignment: .leading)
-      MainButton(title: "Send Gift") {
-        if cost > balance {
-          Notices.show(
-            "Insufficient Diamonds", "Recharge your wallet to send this gift.",
-            choices: [
-              .init(title: "Cancel", style: .cancel),
-              .init(title: "Recharge") { store.go(.wallet) },
-            ])
-          return
-        }
-        Notices.show(
-          "Send \(amount) × \(selected)?",
-          "Use \(min(held,amount)) from your backpack and spend \(cost) Diamonds.",
-          choices: [
-            .init(title: "Cancel", style: .cancel),
-            .init(title: "Send") {
-              store.perform("gift") {
-                _ = try await store.api.request(
-                  "rest/v1/rpc/send_travel_gift", "POST",
-                  json: [
-                    "work": work.key, "item": selected, "amount": amount, "operation": receipt.key,
-                  ])
-                receipt = UUID()
-                try await load()
-                Notices.show("Gift sent")
-              }
-            },
-          ])
-      }
-      Spacer()
-    }.padding().navigationTitle("Send a Gift").task {
-      do { try await load() } catch { Notices.error(error) }
-    }
-  }
-}
-struct BackpackScreen: View {
-  @EnvironmentObject var store: TravelStore
-  @State private var items: [OwnedGift] = []
-  var body: some View {
-    ScrollView {
-      LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-        ForEach(giftNames, id: \.self) { name in
-          VStack {
-            Icon("gift" + name, 57)
-            Text(name)
-            Text("× \(items.first{$0.gift==name}?.quantity ?? 0)").font(.caption)
-          }.frame(maxWidth: .infinity).padding().background(
-            .white.opacity(0.65), in: RoundedRectangle(cornerRadius: 16))
-        }
-      }.padding()
-    }.navigationTitle("Backpack").task {
-      do { items = try await store.api.list("inventory") } catch { Notices.error(error) }
-    }
   }
 }
 struct CheckInScreen: View {

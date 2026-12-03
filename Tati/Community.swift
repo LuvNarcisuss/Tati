@@ -7,6 +7,24 @@ struct Traveler: Codable, Identifiable, Hashable {
   var place: String
   var avatar: String?
   var cover: String?
+  var editorial_asset: String?
+  var displayNickname: String?
+  var portraitNumber: Int?
+  var usesUploadedAvatar = true
+  var nickname: String { displayNickname ?? name }
+  enum CodingKeys: String, CodingKey { case id, name, bio, place, avatar, cover, editorial_asset }
+}
+
+enum WorkAuthor: Hashable {
+  case traveler(UUID)
+  case contributor(String)
+
+  var profile: Screen {
+    switch self {
+    case .traveler(let id): return .traveler(id)
+    case .contributor(let name): return .contributor(name)
+    }
+  }
 }
 
 struct Work: Codable, Identifiable, Hashable {
@@ -24,23 +42,40 @@ struct Work: Codable, Identifiable, Hashable {
   let challenge: Bool
   let status: String
   let reason: String?
+  var author: WorkAuthor? {
+    if let owner { return .traveler(owner) }
+    guard let name = byline?.clean, !name.isEmpty else { return nil }
+    return .contributor(name)
+  }
   var isClip: Bool { kind == "clip" }
+  var mediaCredit: String? {
+    guard owner != nil, let credit = byline?.clean, !credit.isEmpty else { return nil }
+    return (isClip ? "Video by " : "Photo by ") + credit
+  }
   var length: String { String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60) }
 }
 struct Reaction: Codable {
   let post: UUID
   let kind: String
 }
-struct Counts: Codable {
+struct Counts: Codable, Equatable {
   let post: UUID
   let likes: Int
-  let discussions: Int
+  var discussions: Int
+  let editorial_likes: Int
+  var editorialLikeLabel: String? {
+    guard editorial_likes > 0 else { return nil }
+    return "\(editorial_likes) Tati editorial " + (editorial_likes == 1 ? "like" : "likes")
+  }
 }
-struct Relationship: Codable {
+struct Relationship: Codable, Hashable {
   let owner: UUID
   let target: UUID
 }
 struct Comment: Codable, Identifiable {
+  let parent_id: UUID?
+  let was_reply: Bool?
+  var isReply: Bool { parent_id != nil || was_reply == true }
   let id: UUID
   let owner: UUID
   let body: String
@@ -54,6 +89,19 @@ struct Letter: Codable, Identifiable {
   let attachment: String?
   let read_at: String?
   let media_kind: String?
+  let pinned: Bool
+  let marked_unread: Bool
+}
+
+enum ConversationAction: String {
+  case pin, unpin, read, unread, delete
+}
+
+struct InboxConversation: Identifiable {
+  let id: UUID
+  let latest: Letter
+  var unreadCount: Int
+  var isUnread: Bool { unreadCount > 0 || latest.marked_unread }
 }
 struct ActivityItem: Codable, Identifiable {
   let id: UUID
@@ -68,9 +116,12 @@ struct Plan: Codable, Identifiable {
   let title: String
   let body: String
 }
-struct OwnedGift: Codable {
-  let gift: String
-  let quantity: Int
+struct SafetyReport: Decodable, Identifiable {
+  let id: UUID
+  let kind: String
+  let subject: UUID
+  let label: String
+  let reason: String
 }
 struct Stamp: Codable { let day: String }
 struct RechargeTier: Codable, Identifiable {
@@ -82,6 +133,7 @@ struct RechargeTier: Codable, Identifiable {
 }
 enum Issue: LocalizedError {
   case message(String)
+  static let mutualContact = Issue.message("Follow each other to message or call.")
   var errorDescription: String? {
     switch self {
     case .message(let text): return text
@@ -98,12 +150,12 @@ enum Screen: Hashable {
   case player(UUID)
   case journal(UUID)
   case traveler(UUID)
+  case contributor(String)
   case place(String)
-  case discussion(UUID)
-  case gifts(UUID)
+  case reports
   case planner(String)
   case plans, saved, drafts, edit, settings
-  case wallet, backpack, checkin, blocked
+  case wallet, checkin, blocked
   case connections(UUID, Bool)
   case chat(UUID)
   case activity(String)

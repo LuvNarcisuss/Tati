@@ -4,6 +4,18 @@ import SwiftUI
 @main
 struct TatiApp: App {
   @StateObject private var store = TravelStore()
+  @Environment(\.scenePhase) private var scenePhase
+
+  private var visibleRelationships: UUID? {
+    guard scenePhase == .active, !store.entry else { return nil }
+    switch store.path.last {
+    case .traveler(let id), .connections(let id, _): return id
+    case .chat, .sharePost: return store.me
+    case nil where store.tab == 3: return store.me
+    default: return nil
+    }
+  }
+
   var body: some Scene {
     WindowGroup {
       Group {
@@ -18,7 +30,7 @@ struct TatiApp: App {
                 case 0: HomeScreen()
                 case 1: ClipsScreen()
                 case 2: InboxScreen()
-                default: ProfileScreen(person: store.me, personal: true)
+                default: ProfileScreen(author: store.me.map(WorkAuthor.traveler), personal: true)
                 }
               }
             }
@@ -40,6 +52,13 @@ struct TatiApp: App {
         }
       }
       .environmentObject(store)
+      .task(id: visibleRelationships) {
+        guard let person = visibleRelationships else { return }
+        while !Task.isCancelled {
+          try? await store.refreshRelationships(for: person)
+          do { try await Task.sleep(for: .seconds(15)) } catch { return }
+        }
+      }
       .onOpenURL { store.accept($0) }
       .onAppear { PurchaseCatalog.shared.attach(store) }
       .onChange(of: store.me) { _, _ in PurchaseCatalog.shared.retry() }
@@ -58,10 +77,10 @@ struct RouteScreen: View {
     case .challenge: ChallengeScreen()
     case .player(let id): ClipPlayerScreen(first: id)
     case .journal(let id): JournalScreen(workID: id)
-    case .traveler(let id): ProfileScreen(person: id, personal: false)
+    case .traveler(let id): ProfileScreen(author: .traveler(id))
+    case .contributor(let name): ProfileScreen(author: .contributor(name))
     case .place(let place): PlaceScreen(place: place)
-    case .discussion(let id): DiscussionScreen(work: id)
-    case .gifts(let id): GiftsScreen(work: id)
+    case .reports: ReportedScreen()
     case .planner(let place): PlannerScreen(place: place)
     case .plans: SavedPlans()
     case .saved:
@@ -71,7 +90,6 @@ struct RouteScreen: View {
     case .edit: EditProfileScreen()
     case .settings: SettingsScreen()
     case .wallet: WalletScreen()
-    case .backpack: BackpackScreen()
     case .checkin: CheckInScreen()
     case .blocked: BlockedScreen()
     case .connections(let id, let following): ConnectionsScreen(person: id, following: following)
@@ -165,7 +183,7 @@ struct MediaPicture: View {
           Palette.accent
         }
       }.frame(width: geo.size.width, height: geo.size.height).clipped()
-    }.task(id: file) {
+    }.contentShape(Rectangle()).task(id: file) {
       url = nil
       if let file { do { url = try await store.media(file) } catch { Notices.error(error) } }
     }
@@ -173,23 +191,38 @@ struct MediaPicture: View {
 }
 struct Dock: View {
   @EnvironmentObject var store: TravelStore
-  let titles = ["Home", "Clips", "Inbox", "Profile"]
-  let images = ["navHome", "navClips", "navInbox", "navProfile"]
+
   var body: some View {
     HStack(spacing: 0) {
-      ForEach(titles.indices, id: \.self) { i in
-        Button {
-          store.select(i)
-        } label: {
-          VStack(spacing: 3) {
-            Icon(images[i] + (i == store.tab ? "On" : ""), 25)
-            Text(titles[i]).font(.caption2)
-          }
-          .foregroundStyle(i == store.tab ? Color.white : Color.gray).frame(
-            maxWidth: .infinity, minHeight: 53)
-        }.accessibilityAddTraits(i == store.tab ? .isSelected : [])
+      tab(0, title: "Home", image: "navHome")
+      tab(1, title: "Clips", image: "navClips")
+      Button {
+        store.go(.planner(""))
+      } label: {
+        Icon("create", 44)
+          .frame(maxWidth: .infinity, minHeight: 53)
+          .contentShape(Rectangle())
       }
+      .buttonStyle(.plain)
+      .accessibilityLabel("AI Trip Planner")
+      tab(2, title: "Inbox", image: "navInbox")
+      tab(3, title: "Profile", image: "navProfile")
     }.padding(.top, 3).background(.black)
+  }
+
+  private func tab(_ index: Int, title: String, image: String) -> some View {
+    let selected = store.tab == index
+    return Button {
+      store.select(index)
+    } label: {
+      VStack(spacing: 3) {
+        Icon(image + (selected ? "On" : ""), 25)
+        Text(title).font(.caption2)
+      }
+      .foregroundStyle(selected ? Color.white : Color.gray)
+      .frame(maxWidth: .infinity, minHeight: 53)
+      .contentShape(Rectangle())
+    }.accessibilityAddTraits(selected ? .isSelected : [])
   }
 }
 struct EntryScreen: View {
@@ -307,6 +340,51 @@ private struct WelcomeScreen: View {
     .accountAgreement($agreement)
   }
 }
+private struct RegistrationField: UIViewRepresentable {
+  let title: String
+  @Binding var value: String
+
+  func makeUIView(context: Context) -> UITextField {
+    let field = UITextField()
+    field.isSecureTextEntry = true
+    field.textContentType = .newPassword
+    field.clearsOnBeginEditing = false
+    field.delegate = context.coordinator
+    field.placeholder = title
+    field.accessibilityLabel = title
+    field.autocapitalizationType = .none
+    field.autocorrectionType = .no
+    field.font = .preferredFont(forTextStyle: .body)
+    field.adjustsFontForContentSizeCategory = true
+    field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+    field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    return field
+  }
+
+  func updateUIView(_ field: UITextField, context: Context) {
+    context.coordinator.value = $value
+    if !field.isFirstResponder, field.text != value { field.text = value }
+  }
+  func makeCoordinator() -> Coordinator { Coordinator(value: $value) }
+
+  final class Coordinator: NSObject, UITextFieldDelegate {
+    var value: Binding<String>
+    init(value: Binding<String>) { self.value = value }
+    @objc func changed(_ field: UITextField) { value.wrappedValue = field.text ?? "" }
+    func textField(_ field: UITextField, shouldChangeCharactersIn range: NSRange, replacementString text: String) -> Bool {
+      let current = (field.text ?? "") as NSString
+      guard NSMaxRange(range) <= current.length else { return false }
+      let next = current.replacingCharacters(in: range, with: text)
+      field.text = next
+      value.wrappedValue = next
+      if let cursor = field.position(from: field.beginningOfDocument, offset: range.location + (text as NSString).length) {
+        field.selectedTextRange = field.textRange(from: cursor, to: cursor)
+      }
+      return false
+    }
+  }
+}
+
 struct AccountForm: View {
   let isGate: Bool
   var onBack: (() -> Void)? = nil
@@ -317,7 +395,6 @@ struct AccountForm: View {
   @State private var email = ""
   @State private var password = ""
   @State private var confirmation = ""
-  @State private var confirmingRegistration = false
   @State private var registrationEmail = ""
   @State private var registrationPassword = ""
   @State private var agreement: String?
@@ -345,12 +422,11 @@ struct AccountForm: View {
           TextField("Email address", text: $email).keyboardType(.emailAddress).textContentType(
             .username
           ).textInputAutocapitalization(.never).autocorrectionDisabled().travelField()
-          SecureField("Password", text: $password).textContentType(
-            register ? .newPassword : .password
-          ).travelField()
           if register {
-            SecureField("Confirm password", text: $confirmation).textContentType(.newPassword)
-              .travelField()
+            RegistrationField(title: "Password", value: $password).travelField()
+            RegistrationField(title: "Confirm password", value: $confirmation).travelField()
+          } else {
+            SecureField("Password", text: $password).textContentType(.password).travelField()
           }
           HStack(alignment: .center, spacing: 8) {
             Button {
@@ -378,11 +454,6 @@ struct AccountForm: View {
         }.padding(22).disabled(busy)
       }.scrollDismissesKeyboard(.interactively)
     }.accountAgreement($agreement)
-    .alert("Confirm your password", isPresented: $confirmingRegistration) {
-      SecureField("Password", text: $registrationPassword)
-      SecureField("Confirm password", text: $confirmation)
-      Button("Confirm") { confirmRegistration() }
-    }
   }
   @ViewBuilder private var agreementLinks: some View {
     Text("I accept the")
@@ -401,6 +472,10 @@ struct AccountForm: View {
       Notices.show("Enter a password")
       return
     }
+    guard !register || password.count >= 6 else {
+      Notices.show("Use at least six characters")
+      return
+    }
     guard !register || password == confirmation else {
       Notices.show("Passwords do not match", "Enter the same password in both fields.")
       return
@@ -413,11 +488,15 @@ struct AccountForm: View {
     authenticate(address, password: password, creatingAccount: register)
   }
 
+  private func showRegistrationPasswords() {
+    confirmation = ""
+    Notices.show("Confirm your password", secureFields: [
+      ("Password", $registrationPassword), ("Confirm password", $confirmation)
+    ], choices: [.init(title: "Confirm", run: confirmRegistration)])
+  }
+
   private func confirmRegistration() {
-    let retry = Notices.Choice(title: "OK") {
-      confirmation = ""
-      confirmingRegistration = true
-    }
+    let retry = Notices.Choice(title: "OK", run: showRegistrationPasswords)
     guard registrationPassword.count >= 6 else {
       Notices.show("Use at least six characters", choices: [retry])
       return
@@ -454,8 +533,7 @@ struct AccountForm: View {
           .init(title: "OK") {
             registrationEmail = address
             registrationPassword = enteredPassword
-            confirmation = ""
-            confirmingRegistration = true
+            showRegistrationPasswords()
           }
         ])
       } catch {
@@ -511,7 +589,7 @@ struct MissingContent: View {
   @Environment(\.dismiss) private var dismiss
   var body: some View {
     Color.clear.onAppear {
-      Notices.show("Content unavailable", message, choices: [.init(title: "OK") { dismiss() }])
+      Notices.show("Content unavailable", message, onDismiss: { dismiss() })
     }
   }
 }

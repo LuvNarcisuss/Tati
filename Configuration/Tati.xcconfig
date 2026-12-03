@@ -15,10 +15,14 @@ INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.travel
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen
-INFOPLIST_KEY_NSCameraUsageDescription = Record a travel clip or take a photo for your journal.
-INFOPLIST_KEY_NSMicrophoneUsageDescription = Record sound for travel videos and private voice messages.
+INFOPLIST_KEY_NSCameraUsageDescription = Use your camera for video calls, travel clips, and journal photos.
+INFOPLIST_KEY_NSMicrophoneUsageDescription = Use your microphone for private calls, voice messages, and travel videos.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 MARKETING_VERSION = 1.0
 CURRENT_PROJECT_VERSION = 1
 
 INFOPLIST_FILE = Configuration/Tati-Info.plist
+
+// StoreKit testing runs only in Debug builds for the iPhone simulator.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug][sdk=iphonesimulator*] = $(inherited) DEBUG
+CODE_SIGN_ENTITLEMENTS[config=Debug][sdk=iphonesimulator*] = Configuration/SimulatorDebug.entitlements

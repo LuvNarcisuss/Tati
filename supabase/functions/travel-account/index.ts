@@ -50,7 +50,7 @@ Deno.serve(async req => {
     if (input.action === "register") {
       const email = String(input.email ?? "").trim().toLowerCase();
       const password = input.password;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || typeof password !== "string" || !password.length || password.length > 128 || input.consent !== "tati-2026-12-01") return reply(400, "Check your email, password and agreement selection.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || typeof password !== "string" || !password.length || password.length > 128 || !["tati-2026-12-01", "tati-2026-12-02"].includes(input.consent)) return reply(400, "Check your email, password and agreement selection.");
       const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "shared";
       if (!await allowed("register:" + ip, 15) || !await allowed("email:" + email, 6)) return reply(429, "Please try again later.");
       const r = await fetch(origin + "/auth/v1/admin/users", { method: "POST", headers: admin, body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { accepted_revision: input.consent } }) });
@@ -73,16 +73,34 @@ Deno.serve(async req => {
     const check = await fetch(origin + "/auth/v1/token?grant_type=password", {method:"POST",headers:admin,body:JSON.stringify({email:user.email,password:input.password})});
     if (!check.ok) return reply(403, "Check your password.");
     // The Storage API owns object deletion. Removing metadata directly leaves bytes behind.
-    for (const bucket of ["travel-media","chat-media"]) {
-    while (true) {
-      const list = await fetch(origin + "/storage/v1/object/list/"+bucket, {method:"POST",headers:admin,body:JSON.stringify({prefix:user.id+"/",limit:100,offset:0})});
-      if (!list.ok) return reply(503, "Please try deleting your account again.");
-      const files = await list.json();
-      if (!files.length) break;
-      const prefixes = files.map((f: {name:string}) => user.id + "/" + f.name);
-      const removed = await fetch(origin + "/storage/v1/object/"+bucket, {method:"DELETE",headers:admin,body:JSON.stringify({prefixes})});
-      if (!removed.ok) return reply(503, "Please try deleting your account again.");
-    }
+    for (const bucket of ["travel-media", "chat-media"]) {
+      const folders = [user.id + "/"];
+      while (folders.length) {
+        const prefix = folders.pop()!;
+        const objects: string[] = [];
+        for (let offset = 0; ; offset += 100) {
+          const list = await fetch(origin + "/storage/v1/object/list/" + bucket, {
+            method: "POST", headers: admin,
+            body: JSON.stringify({ prefix, limit: 100, offset, sortBy: { column: "name", order: "asc" } }),
+          });
+          if (!list.ok) return reply(503, "Please try deleting your account again.");
+          const entries = await list.json();
+          for (const entry of entries) {
+            if (!entry.name || entry.name.includes("/") || entry.name === "." || entry.name === "..") {
+              return reply(503, "Please try deleting your account again.");
+            }
+            if (entry.id) objects.push(prefix + entry.name);
+            else folders.push(prefix + entry.name + "/");
+          }
+          if (entries.length < 100) break;
+        }
+        for (let i = 0; i < objects.length; i += 100) {
+          const removed = await fetch(origin + "/storage/v1/object/" + bucket, {
+            method: "DELETE", headers: admin, body: JSON.stringify({ prefixes: objects.slice(i, i + 100) }),
+          });
+          if (!removed.ok) return reply(503, "Please try deleting your account again.");
+        }
+      }
     }
     const deletion = await fetch(origin+"/auth/v1/admin/users/"+encodeURIComponent(user.id), {method:"DELETE",headers:admin});
     return deletion.ok ? reply(200,"Account deleted.") : reply(503,"Please try again.");

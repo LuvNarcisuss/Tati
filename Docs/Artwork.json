@@ -145,11 +145,6 @@
     "treatment": "Original raster family."
   },
   {
-    "asset": "gift",
-    "source": "37-45 slices / Group_782",
-    "treatment": "Original raster family."
-  },
-  {
     "asset": "planner",
     "source": "37-45 slices / image_1030",
     "treatment": "Original raster family."
@@ -167,11 +162,6 @@
   {
     "asset": "checkCard",
     "source": "37-45 slices / Group_1455",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "backpackCard",
-    "source": "37-45 slices / Group_1456",
     "treatment": "Original raster family."
   },
   {
@@ -207,46 +197,6 @@
   {
     "asset": "report",
     "source": "37-45 slices / Group_135",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftHeart",
-    "source": "37-45 slices / Group_673",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftCrown",
-    "source": "37-45 slices / Rectangle_1106",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftMusic",
-    "source": "37-45 slices / Rectangle_1107",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftGuitar",
-    "source": "37-45 slices / Rectangle_1108",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftChest",
-    "source": "37-45 slices / Rectangle_1113",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftCar",
-    "source": "37-45 slices / Rectangle_1114",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftUnicorn",
-    "source": "37-45 slices / Rectangle_1115",
-    "treatment": "Original raster family."
-  },
-  {
-    "asset": "giftCake",
-    "source": "37-45 slices / Rectangle_1116",
     "treatment": "Original raster family."
   },
   {
@@ -411,5 +361,459 @@
     "asset": "brandMark",
     "source": "37-45 slices / travel community logo, 1024 px export",
     "treatment": "300 px version of the original supplied mark for the account forms."
+  },
+  {
+    "asset": "journal-lisbon",
+    "role": "journal",
+    "sourceAuthor": "Kaique Rocha",
+    "sourceURL": "https://www.pexels.com/photo/view-of-tram-on-street-1563233/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "786ce86bae105174c8baf9977fcadc3ceef76667f54cc9555bf60b4b5ada7949",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "52ddedb7086edc1ee30ace8b93fdaa9cb82a614cfdacee8f3f53ae3abe7b4855"
+  },
+  {
+    "asset": "journal-santorini",
+    "role": "journal",
+    "sourceAuthor": "Atypeek Dgn",
+    "sourceURL": "https://www.pexels.com/photo/blue-dome-in-santorini-greece-11845901/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "50116dc6a2cf3ad9cd4332668486237219d9549a97f517b8a93e6ea6e07a67ba",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "83c14ebcc4fb5f9aa8654e9dbd02e38aa0cef327283b2a3b7f948659b4cfca7c"
+  },
+  {
+    "asset": "journal-banff",
+    "role": "journal",
+    "sourceAuthor": "Nicole Seidl",
+    "sourceURL": "https://www.pexels.com/photo/breathtaking-view-of-moraine-lake-in-banff-32371668/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "b139f6ed70d70f6863e49ecd82441e171e97454c114e55b132b6f70ec7195c6b",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "7d1e9de4d2a540998e0df16319f83822b70b8a69ac425c1e8713e78e9905051f"
+  },
+  {
+    "asset": "journal-barcelona",
+    "role": "journal",
+    "sourceAuthor": "Manuel Torres Garcia",
+    "sourceURL": "https://www.pexels.com/photo/building-at-the-entrance-to-the-park-guell-in-barcelona-catalonia-spain-15577104/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "18f79485f8ac3352ace55fe1f84b2206b800a4294273d074b0a18b2f0ce2ddd4",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "6452e4d9aba6d9c1e34450fbf55416550d21495c8ea96bcb37e84c18de45ec49"
+  },
+  {
+    "asset": "avatar-paris",
+    "role": "avatar",
+    "sourceAuthor": "Antonio Miralles Andorra",
+    "sourceURL": "https://www.pexels.com/photo/eiffel-tower-in-paris-during-daylight-32603607/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "07fd63b994f95fca560ddebc5923d7383de074b3c25d520239360fb63549715d",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "2b788319047aa06671dfbe4762d7995081540a0177645cba0b968de5929923db"
+  },
+  {
+    "asset": "avatar-rome",
+    "role": "avatar",
+    "sourceAuthor": "Ryan Klaus",
+    "sourceURL": "https://www.pexels.com/photo/the-colosseum-in-rome-italy-16878551/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "9bdc66238d25bba904f40e0244f166a888d3e7fe61cd13a4c1c0f4f64b00af0f",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "38b299aec483eb567881810ed45cb6d79ad82af67be3bfeb3ca0295221e7cd74"
+  },
+  {
+    "asset": "avatar-swiss-alps",
+    "role": "avatar",
+    "sourceAuthor": "Jasper Hunter",
+    "sourceURL": "https://www.pexels.com/photo/scenic-swiss-alps-mountain-landscape-30688450/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "3de8db5001446573bec714deab47b8bb87004bdf401b5187a554c717cce157f0",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "7cd2842256c43bfaf3930a9bccf08123835999995710a0a2f22db8ca9f466e33"
+  },
+  {
+    "asset": "avatar-london",
+    "role": "avatar",
+    "sourceAuthor": "Szymon Shields",
+    "sourceURL": "https://www.pexels.com/photo/the-exteriors-of-tower-bridge-in-london-8832262/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "4eb29d8f8a48945a250aead63fd0fbd8864195a8097b4bfb2313b55d5743a3e0",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "2d03472d93359e4a872effc1724c065e9b3b3c05b223bb25024da1ce64ba7c64"
+  },
+  {
+    "asset": "avatar-new-york",
+    "role": "avatar",
+    "sourceAuthor": "Andras Stefuca",
+    "sourceURL": "https://www.pexels.com/photo/skyline-of-new-york-city-at-sunset-29297529/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "4ae71363f2f97937e58187dffb0003d4409335d8464124682a65b79fa3c4f9e6",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "d12e846cec956d2ed3434c4e9433480cfb1209f08406bd76cc51c8bed4bdc737"
+  },
+  {
+    "asset": "avatar-yosemite",
+    "role": "avatar",
+    "sourceAuthor": "Soly Moses",
+    "sourceURL": "https://www.pexels.com/photo/breathtaking-view-of-yosemite-valley-in-summer-33779772/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "8c4c1dd0f11ba0adbc5b37b0463a5b32da86e8c8c74210a4f196545424894f06",
+    "treatment": "Square landmark crop for a default traveler avatar.",
+    "imageSHA256": "bfb87462ef3443090d0068bc54fb74acb5cf7049c4f8a97861f1a1092dcb2991"
+  },
+  {
+    "asset": "hero-grand-canal",
+    "role": "hero",
+    "sourceAuthor": "Gildo Cancelli",
+    "sourceURL": "https://www.pexels.com/photo/landscape-photography-of-venice-italy-11370199/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "5bc264aaf8c29f5252c06b931d79f5bd1f75b8f1850b1780bca6562a736f20fe",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "c97a3f54e3f454e42352dceb5b5b78ef2a84442ec229210e748b047b8f93e992"
+  },
+  {
+    "asset": "journal-arashiyama",
+    "role": "journal",
+    "sourceAuthor": "Daisuke Fujita",
+    "sourceURL": "https://www.pexels.com/photo/road-among-bamboo-10917082/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "0cb660892d54efa24c8e3fb491e157ccf2232e8b87ae1ce3694d7e625ae5a36c",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "6491f7f19142daed76669b44424d369a3658baa05a0f1edcc5e8b2cebc8411f3"
+  },
+  {
+    "asset": "journal-moray",
+    "role": "journal",
+    "sourceAuthor": "Mike van Schoonderwalt",
+    "sourceURL": "https://www.pexels.com/photo/inca-agriculture-terraces-in-moray-5503284/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "5ba8b6d82b67ce86222560612eda54a5248ced772e9cedead9343f306d12962b",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "4ec4b44cce72960c3883a85b888fa30f559b3ab0bb0a4804f7b439c7acd266a5"
+  },
+  {
+    "asset": "journal-sahara",
+    "role": "journal",
+    "sourceAuthor": "Othmane Ettalbi",
+    "sourceURL": "https://www.pexels.com/photo/people-on-dune-at-sunset-in-sahara-desert-35710825/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "4d398aaf3d71efc1c8f17165b2d40827a9de07af22d3887479783a7ec42d0bc0",
+    "treatment": "Licensed travel photograph resized for the app.",
+    "imageSHA256": "c2752e81a28d1db647d42641bebce8975cc0d65c759bdc9ac3943dd1d36831e2"
+  },
+  {
+    "asset": "clip-rome-colosseum",
+    "role": "clip",
+    "sourceAuthor": "Max Avans",
+    "sourceURL": "https://www.pexels.com/video/a-video-footage-of-the-colosseum-5087354/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "bf76ed263c4af360989ace0466aca42d67eef532dd10a192601dd3e522b0a8e6",
+    "duration": 7.2,
+    "reviewTimes": [
+      1.08,
+      3.6,
+      6.12
+    ],
+    "videoSHA256": "630ee8dceee023b25285f3ba81454b4ec59aa5ef10d98993e2804c6a1822f98b",
+    "treatment": "Silent H.264 excerpt at original speed, with a poster from its midpoint.",
+    "imageSHA256": "ee920d624574ccb376c996af2e32bcf8021f778f63098c332babd0f151fcd915"
+  },
+  {
+    "asset": "clip-iceland-waterfall",
+    "role": "clip",
+    "sourceAuthor": "Gylfi Gylfason",
+    "sourceURL": "https://www.pexels.com/video/majestic-waterfall-cascading-in-iceland-37313953/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "59659e03fc593bd69c8c69ae4297c5b08c263cca62b6f6ede34ea46e180b99eb",
+    "duration": 12.01,
+    "reviewTimes": [
+      1.801,
+      6.005,
+      10.208
+    ],
+    "videoSHA256": "424dd72b92167af93eba24385242d94d2c7c2ee5a484015680b7cbe626c1dbc4",
+    "treatment": "Silent H.264 excerpt at original speed, with a poster from its midpoint.",
+    "imageSHA256": "8c0777484dc5ad2552a536061e0f910a8db088ee67721eaf3c6789383d3b5557"
+  },
+  {
+    "asset": "clip-swiss-alpine-train",
+    "role": "clip",
+    "sourceAuthor": "SwissHumanity Stories",
+    "sourceURL": "https://www.pexels.com/video/train-transporting-public-above-the-mountains-alps-of-switzerland-3640406/",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "eed7af88b18231de9dcdbf7aac18128962441ac16ada853bdc59ce3952b29a36",
+    "duration": 12.0,
+    "reviewTimes": [
+      1.8,
+      6.0,
+      10.2
+    ],
+    "videoSHA256": "c85c42ecef5c6a9da8d9da39b54673862094e071d5d5f026af22cc29f30ee7e6",
+    "treatment": "Silent H.264 excerpt at original speed, with a poster from its midpoint.",
+    "imageSHA256": "3bcdb7b31602be40f2a95e582b8bb9510b7611bdda6b249906d8b471bd740347"
+  },
+  {
+    "asset": "clip-venice-canal",
+    "role": "clip",
+    "sourceAuthor": "Mixkit",
+    "sourceURL": "https://mixkit.co/free-stock-video/an-empty-canal-in-venice-4469/",
+    "licenseURL": "https://mixkit.co/license/#videoFree",
+    "sourceSHA256": "0365e446962d92be87adb5555ffd88849510a1468530e953a7bf887e3fb91e2f",
+    "duration": 7.33,
+    "reviewTimes": [
+      1.099,
+      3.665,
+      6.231
+    ],
+    "videoSHA256": "7f12e0fbc35991c6d5a99d9cbe74de4adb64a2689da2e068327f66f25243a99f",
+    "treatment": "Silent H.264 excerpt at original speed, with a poster from its midpoint.",
+    "imageSHA256": "50b5bc8ad43bf380eb7edc7d3fea30326e39287c2990f3c6230e26e280b82479"
+  },
+  {
+    "asset": "social-marina-selfie",
+    "role": "clip",
+    "title": "One more selfie at the marina",
+    "location": "Marina",
+    "description": "Three friends crowd around a phone on a marina promenade. The group shifts and laughs with sailboats behind them.",
+    "sourceURL": "https://www.pexels.com/video/women-taking-selfie-7894615/",
+    "sourceAuthor": "Kampus Production",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "9e74844eca7ebc5ad12d04ff1bfcd17936681e96068362f67237781a62a2c528",
+    "videoSHA256": "44e4f256363671306325f6df00d92f6f62e8d6c0610b78fefdd7e0a716b0d18a",
+    "imageSHA256": "9dbf986d05a47ba656377fb141bd04c7c879bfaf21280f3a7f1458221a91bc3d",
+    "duration": 12.0,
+    "reviewTimes": [
+      1.8,
+      6.0,
+      10.2
+    ],
+    "posterTime": 9.6,
+    "avatarAsset": "social-marina-selfie-avatar",
+    "avatarTime": 9.7,
+    "avatarSHA256": "09d48cb30f12dc4a616e7ac1dcbe5cc89e75969dcbf24b8509a8312d2c1ad17b",
+    "bannerAsset": "social-marina-selfie-banner",
+    "bannerTime": 8.8,
+    "bannerSHA256": "9ff4a67c121837ed86c4749f8560b2374610a26f6646c442d9f2fbe51073546d",
+    "treatment": "Silent H.264 excerpt at original speed, with subject-aware framing and separately composed stills from the same footage."
+  },
+  {
+    "asset": "social-cliff-walk",
+    "role": "clip",
+    "title": "A smile on the cliff trail",
+    "location": "Cliff Trail",
+    "description": "A backpacker pauses above a steep cliffside, turns toward the camera and smiles as the wind lifts her hair.",
+    "sourceURL": "https://www.pexels.com/video/a-woman-posing-and-smiling-in-front-of-a-camera-5950872/",
+    "sourceAuthor": "Kampus Production",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "3fa41b64cd29c2f1a2607a27c156ac26dfc4de04b1bf462969025353e2d5c8a0",
+    "videoSHA256": "d29320198a83c176026520d8e0a69a26556e41c894e9102de5b509ae7d312163",
+    "imageSHA256": "c2015df144543d1ee3e357eb2c18a75725e97e210934300eec548f23927b6df9",
+    "duration": 12.0,
+    "reviewTimes": [
+      1.8,
+      6.0,
+      10.2
+    ],
+    "posterTime": 6.5,
+    "avatarAsset": "social-cliff-walk-avatar",
+    "avatarTime": 6.5,
+    "avatarSHA256": "7c3b623f9d1a4396fbf7f15f248a0f7d2fee6cdedf0b22f4ca32af8502786778",
+    "bannerAsset": "social-cliff-walk-banner",
+    "bannerTime": 3.8,
+    "bannerSHA256": "6ee81f3f8ffad7554056f84f0e3900a32fe7cef127aa25002dbe9bbdcc2a48e6",
+    "treatment": "Silent H.264 excerpt at original speed, with subject-aware framing and separately composed stills from the same footage."
+  },
+  {
+    "asset": "social-coffee-stroll",
+    "role": "clip",
+    "title": "A coffee break for two",
+    "location": "Shopping District",
+    "description": "Two friends hold takeaway coffees outside a shop and lean into their phone for a selfie.",
+    "sourceURL": "https://www.pexels.com/video/two-women-taking-selfie-photo-6565396/",
+    "sourceAuthor": "Tim Douglas",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "24b1d3eaddfd8c8c2972651a5c6b4320c45572de4c122854ee3fedd310411cd5",
+    "videoSHA256": "b3b59d8df2902e51a9258d824c45ff61f717e20971534e8b980b4c53b027363c",
+    "imageSHA256": "cee005238f9e7620cd1f342f74cb08d846a71668b3c41bc77309266a86ff2c39",
+    "duration": 10.01,
+    "reviewTimes": [
+      1.5,
+      5.0,
+      8.51
+    ],
+    "posterTime": 5,
+    "avatarAsset": "social-coffee-stroll-avatar",
+    "avatarTime": 5,
+    "avatarSHA256": "63adc3dd260df9a65269f7c2a73b3c322d326732f7955b31c385c288b2f43037",
+    "bannerAsset": "social-coffee-stroll-banner",
+    "bannerTime": 4.6,
+    "bannerSHA256": "b56a8b921f435213f887c237e6e441ad03859042d7d8a113e32afe76316d88a3",
+    "treatment": "Silent H.264 excerpt at original speed, with subject-aware framing and separately composed stills from the same footage."
+  },
+  {
+    "asset": "social-coastal-drive",
+    "role": "clip",
+    "title": "A seaside stop with the top down",
+    "location": "Seafront",
+    "description": "A traveler in a red dress poses with her phone beside a convertible on the coastal road.",
+    "sourceURL": "https://www.pexels.com/video/woman-taking-selfie-in-a-car-8629682/",
+    "sourceAuthor": "Kampus Production",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "5db369c08a1f85564fa4bbb656cbb5c897ee6369bfa3097de8e8967581e5add6",
+    "videoSHA256": "be0bb556e03c27bb70f748bf0279097829caf497e7e8ae33e2dc8b3cf1758603",
+    "imageSHA256": "2701dbf4e55e01c3de15e54f255efc626afdd698f80c47ea55deffa22f2f5969",
+    "duration": 8.88,
+    "reviewTimes": [
+      1.33,
+      4.44,
+      7.55
+    ],
+    "posterTime": 4.8,
+    "avatarAsset": "social-coastal-drive-avatar",
+    "avatarTime": 6.8,
+    "avatarSHA256": "5275f4ca7cca43ad1c88a253ee51b0e533bba1e2769b4ed016b5fa86232dc0c6",
+    "bannerAsset": "social-coastal-drive-banner",
+    "bannerTime": 2.4,
+    "bannerSHA256": "9770e6a0207b2c05c0a4ffcfe16491e2d7e081b44245f7ae1370a5bdc67da20f",
+    "treatment": "Silent H.264 excerpt at original speed, with subject-aware framing and separately composed stills from the same footage."
+  },
+  {
+    "asset": "editor-portrait-bridge-walk",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Arnold Nagy",
+    "sourceURL": "https://www.pexels.com/photo/portrait-of-woman-laughing-11566750/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "7c0a2ab9f10e079be6cfbbdd4001ca4859c35765fab5d27387c5aad716eada25",
+    "imageSHA256": "e78448d54019df82b0493db983974609f244f3abe0dd467a65614bee5d1a58b7",
+    "scene": "A laughing traveler at Tower Bridge.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-clip-iceland-waterfall",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Pavel Danilyuk",
+    "sourceURL": "https://www.pexels.com/photo/a-woman-wearing-stylish-winter-clothing-7403915/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "e604e23a07f550dab8a9718076a2ab279407e901f9e4650ef34b50775ec3bed2",
+    "imageSHA256": "0071864a8fe5051ca2b1d08b6f50633254ea258dff8402d5fb4ec8ca9f1b8522",
+    "scene": "A visitor in a yellow coat and knit hat by a frozen waterfall.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-clip-rome-colosseum",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Ad Vision",
+    "sourceURL": "https://www.pexels.com/photo/portrait-of-woman-by-the-colosseum-36630671/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "eb5b37bbbe77a2261953fa10c9b6bd09045736de5069e8c6311f325c098e7dc8",
+    "imageSHA256": "0bbb339538bd5534ac3f604cf8d20c2698143f0caf12d3099745fda12e424dfb",
+    "scene": "A visitor in front of the stone arches of the Colosseum in Rome.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-clip-swiss-alpine-train",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Vladimir Bryzgin (Art Ra)",
+    "sourceURL": "https://www.pexels.com/video/smiling-woman-in-mountains-11089225/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "f89dbc72d6beca0b1d88cf46d99b0f3a74ef50498f3284cd79af0b977cf4cfa2",
+    "imageSHA256": "9fc283d089f36c52940937ab3dc3351fcc9e4fe2875f130d39c3ca30f5e41118",
+    "scene": "A hooded traveler waving in an autumn mountain valley.",
+    "treatment": "Square face-centered crop for a Tati editorial profile.",
+    "frameTime": 3
+  },
+  {
+    "asset": "editor-portrait-journal-arashiyama",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Yasintha Dinuk",
+    "sourceURL": "https://www.pexels.com/photo/woman-surrounded-by-bamboo-trees-14764768/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "7039fd62b0db95afba8c0b2cfc048852a176f29467bc968071977a0f2b95f037",
+    "imageSHA256": "76d021d28ee7c5edcf6f8bbf25d749d441fa0cba5cc04e3311331616ad3b817c",
+    "scene": "A sunlit portrait framed by upright bamboo stems.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-journal-barcelona",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Naoufel Bouazizi",
+    "sourceURL": "https://www.pexels.com/photo/portrait-of-a-girl-smiling-18754202/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "688388a27e31f598b7f890ff8c94c248a92f56547891fe0adfd1ed11c1576105",
+    "imageSHA256": "c7c743a573dce455e29cfc7efcba19fae70e63ab0fc6b3815aa0ecf70406a61a",
+    "scene": "A smiling woman in a white shirt on a Barcelona street.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-journal-lisbon",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Alina Rossoshanska",
+    "sourceURL": "https://www.pexels.com/photo/smiling-woman-standing-in-the-doorway-of-a-yellow-tram-on-the-streets-of-lisbon-portugal-17831968/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "5ed1637a58294affffd566aa04f11dc2d7d5702ec2bd94af074ec49308cf1bd3",
+    "imageSHA256": "6e07d839dab6e4f20276a1b8bb833d4677df9812237d33b52e48a21d7f23c1f4",
+    "scene": "A passenger leaning out of a yellow Lisbon tram.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-journal-moray",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Maria Camila Castaño",
+    "sourceURL": "https://www.pexels.com/photo/a-woman-wearing-a-poncho-with-the-machu-picchu-on-the-background-7343988/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "071affda11bffdfc84119f0b924046429fff08024bf6c7a54813e7985fd71d82",
+    "imageSHA256": "25557c42326787bfd706028d0d7b376e7d17b3cf532a8a3ddb6ecb825fbb7026",
+    "scene": "A visitor in a colorful poncho with the terraces of Machu Picchu behind her.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-journal-sahara",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Quang Nguyen Vinh",
+    "sourceURL": "https://www.pexels.com/photo/woman-holding-white-scarf-at-the-desert-2156084/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "dd39996c0491ff722320ab69f983a170931d2693e03fdb468e618817202f92cf",
+    "imageSHA256": "852bd23cbc474393509ef7954196a6f3f7e12a6a8556e7e9b4835955e9724153",
+    "scene": "A traveler in a red dress lifting a white scarf in the dunes.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-london-market",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Miguel González",
+    "sourceURL": "https://www.pexels.com/photo/smiling-woman-in-iconic-red-london-phone-booth-30492169/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "ebe07cca01a2dbe017d3fb7de4cff893c0ce15af8255c8a5d03355c8a9eda615",
+    "imageSHA256": "c63930274d640551ae8a117770a68c4000068a579bdbf2a7cf949ff5a6208850",
+    "scene": "A smiling visitor in a red London telephone booth.",
+    "treatment": "Square face-centered crop for a Tati editorial profile."
+  },
+  {
+    "asset": "editor-portrait-seine-summer-style",
+    "role": "editorial-avatar",
+    "sourceAuthor": "Zenia Diamond",
+    "sourceURL": "https://www.pexels.com/video/stylish-woman-by-the-eiffel-tower-in-summer-36947980/",
+    "license": "Pexels License",
+    "licenseURL": "https://www.pexels.com/license/",
+    "sourceSHA256": "379e230e5b88964bce2ae4b3bdf5ec9406875c139643d224458b46e3e9fe784e",
+    "imageSHA256": "513a817e6ed7bb3786dfb668eca67ec03339bdb4c55798ab4be20cbafd0c107d",
+    "scene": "The traveler from the Seine clip turns toward the camera beside the river.",
+    "treatment": "Square face-centered crop for a Tati editorial profile.",
+    "frameTime": 1.07
   }
 ]

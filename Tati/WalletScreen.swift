@@ -29,7 +29,7 @@ struct WalletScreen: View {
           balanceCard
             .padding(.horizontal, 13)
             .padding(.top, 29)
-          Text(catalog.environment == .sandbox ? "App Store sandbox balance" : "Use Diamonds to send gifts.")
+          Text("Use Diamonds for AI trip plans.")
             .font(.footnote)
             .multilineTextAlignment(.center)
             .padding(.horizontal)
@@ -56,7 +56,7 @@ struct WalletScreen: View {
       } label: {
         HStack(spacing: 10) {
           if catalog.checkoutBusy { ProgressView().tint(.white) }
-          Text(catalog.checkoutBusy ? "Purchase in progress" : "Continue")
+          Text(catalog.checkoutBusy ? "Purchase in progress" : "Buy")
             .font(.headline)
         }
         .foregroundStyle(.white)
@@ -82,8 +82,12 @@ struct WalletScreen: View {
         if state == .partial {
           Notices.show("Some packages are unavailable", "Choose an available package or pull to refresh.")
         }
-      case .failed, .unavailable, .timedOut:
-        Notices.show("Store unavailable", "Pull to refresh prices from the App Store.")
+      case .unavailable:
+        Notices.show("No packages available", "The store returned no packages for this app. Pull to refresh.")
+      case .failed:
+        Notices.show("Store unavailable", "Check your connection, then pull to refresh prices.")
+      case .timedOut:
+        Notices.show("The store took too long to respond", "Pull to refresh prices.")
       case .loading, .idle: break
       }
     }

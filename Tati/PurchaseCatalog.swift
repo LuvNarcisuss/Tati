@@ -1,13 +1,11 @@
+import OSLog
 import StoreKit
 import SwiftUI
 
-enum WalletEnvironment: String, Decodable {
+private enum PurchaseEnvironment: String, Decodable {
   case production = "Production"
   case sandbox = "Sandbox"
-
-  static var receiptEnvironment: Self {
-    Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? .sandbox : .production
-  }
+  case xcode = "Xcode"
 }
 
 struct DiamondWallet: Decodable {
@@ -31,12 +29,13 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
   enum Availability: Equatable { case idle, loading, ready, partial, unavailable, failed, timedOut }
 
   static let shared = PurchaseCatalog()
+  private static let log = Logger(subsystem: "app.tati.travel", category: "StoreCatalog")
+
   let tiers: [RechargeTier]
   @Published private(set) var products: [String: SKProduct] = [:]
   @Published private(set) var availability: Availability = .idle
   @Published private(set) var checkoutBusy = false
   @Published private(set) var wallet: DiamondWallet?
-  @Published private(set) var environment = WalletEnvironment.receiptEnvironment
 
   private weak var store: TravelStore?
   private var walletOwner: UUID?
@@ -60,6 +59,9 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
 
   func attach(_ store: TravelStore) {
     if self.store == nil {
+      #if DEBUG && targetEnvironment(simulator)
+      prepareQADevice()
+      #endif
       self.store = store
       SKPaymentQueue.default().add(self)
     }
@@ -71,7 +73,6 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
       walletOwner = store?.me
       wallet = nil
       walletRead = UUID()
-      environment = .receiptEnvironment
       preflight = nil
       reported.removeAll()
     }
@@ -86,15 +87,23 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
     guard let store, let owner = store.me, owner == walletOwner else { return }
     let read = UUID()
     walletRead = read
-    let updated = try await store.api.diamondWallet(in: environment)
+    #if DEBUG && targetEnvironment(simulator)
+    prepareQADevice()
+    #endif
+    let updated = try await store.api.diamondWallet()
     guard store.me == owner, walletRead == read else { return }
     wallet = updated
   }
 
+  #if DEBUG && targetEnvironment(simulator)
+  private func prepareQADevice() {
+    do { try XcodePurchaseProof.prepareDevice() }
+    catch { Self.log.error("Could not prepare the QA device for purchase verification.") }
+  }
+  #endif
+
   func refreshProducts() {
-    lookupTimeout?.cancel()
-    lookup?.cancel()
-    lookup = nil
+    guard lookup == nil else { return }
     products = [:]
     let ids = Set(tiers.map(\.productID))
     guard !ids.isEmpty else { availability = .unavailable; return }
@@ -108,6 +117,7 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
       guard !Task.isCancelled, lookup === request else { return }
       lookup = nil
       request.cancel()
+      Self.log.error("StoreKit product request timed out.")
       availability = .timedOut
     }
   }
@@ -117,7 +127,11 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
       guard lookup === request else { return }
       lookupTimeout?.cancel()
       lookup = nil
-      products = Dictionary(uniqueKeysWithValues: response.products.map { ($0.productIdentifier, $0) })
+      let invalid = Set(response.invalidProductIdentifiers)
+      let eligible = Set(tiers.map(\.productID)).subtracting(invalid)
+      let offers = response.products.filter { eligible.contains($0.productIdentifier) && price($0) != nil }
+      products = Dictionary(offers.map { ($0.productIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+      Self.log.info("StoreKit returned \(offers.count) offers. Invalid product IDs: \(invalid.sorted().joined(separator: ","), privacy: .public)")
       if products.isEmpty { availability = .unavailable }
       else { availability = products.count == tiers.count ? .ready : .partial }
     }
@@ -128,6 +142,8 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
       guard lookup === request else { return }
       lookupTimeout?.cancel()
       lookup = nil
+      let failure = error as NSError
+      Self.log.error("StoreKit catalog failure: \(failure.domain, privacy: .public) (\(failure.code)).")
       availability = .failed
     }
   }
@@ -163,13 +179,10 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
         syncBusy()
       }
       do {
-        struct Package: Decodable { let diamonds: Int }
-        let rows: [Package] = try await store.api.list("recharge_tiers", query: [
-          "select": "diamonds", "product_id": "eq." + tier.productID
-        ])
+        try await checkHostedTier(tier, store: store)
+        try await checkTestPurchase(store: store)
         guard store.me == owner, preflight == token else { return }
-        guard rows.count == 1, rows.first?.diamonds == tier.diamonds,
-              products[tier.productID] === product, SKPaymentQueue.canMakePayments() else {
+        guard products[tier.productID] === product, SKPaymentQueue.canMakePayments() else {
           throw Issue.message("This offer has changed. Refresh your wallet and try again.")
         }
         guard !hasQueuedPayment(for: owner) else { return }
@@ -179,6 +192,48 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
         submittedPayment = payment
         SKPaymentQueue.default().add(payment)
       } catch { if store.me == owner { Notices.error(error) } }
+    }
+  }
+
+  private func verifiedStoreEnvironment() async -> AppStore.Environment? {
+    guard let result = try? await AppTransaction.shared, case .verified(let app) = result,
+          app.bundleID == Bundle.main.bundleIdentifier else { return nil }
+    return app.environment
+  }
+
+  private func testPurchaseFields() async throws -> [String: String]? {
+    let environment = await verifiedStoreEnvironment()
+    #if DEBUG && targetEnvironment(simulator)
+    let expectsXcode = ProcessInfo.processInfo.environment["TATI_XCODE_STORE"] == "1"
+    if expectsXcode || environment == .xcode {
+      if let environment, environment != .xcode {
+        throw Issue.message("The configured store is unavailable. Open the app from Xcode and try again.")
+      }
+      return ["action": "checkTestPurchase", "environment": "xcode", "publicKey": try XcodePurchaseProof.prepareDevice()]
+    }
+    #endif
+    if environment == .xcode { throw Issue.message("Purchases are unavailable in this store configuration.") }
+    guard environment == .sandbox || Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    else { return nil }
+    return ["action": "checkTestPurchase", "environment": "sandbox"]
+  }
+
+  private func checkTestPurchase(store: TravelStore) async throws {
+    struct Eligibility: Decodable { let eligible: Bool }
+    guard let fields = try await testPurchaseFields() else { return }
+    let data = try await store.api.request("functions/v1/diamond-receipt", "POST", json: fields)
+    guard try JSONDecoder().decode(Eligibility.self, from: data).eligible else {
+      throw Issue.message("Purchases are unavailable for this account in this store.")
+    }
+  }
+
+  private func checkHostedTier(_ tier: RechargeTier, store: TravelStore) async throws {
+    struct Package: Decodable { let diamonds: Int }
+    let rows: [Package] = try await store.api.list("recharge_tiers", query: [
+      "select": "diamonds", "product_id": "eq." + tier.productID
+    ])
+    guard rows.count == 1, rows.first?.diamonds == tier.diamonds else {
+      throw Issue.message("This offer has changed. Refresh your wallet and try again.")
     }
   }
 
@@ -243,11 +298,19 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
     }
   }
 
+  private func finishVerified(_ transaction: SKPaymentTransaction, id: String, store: TravelStore) {
+    finishing.insert(id)
+    SKPaymentQueue.default().finishTransaction(transaction)
+    if store.path.last == .wallet {
+      Notices.show("Purchase recorded", "You can view it in Recent activity.")
+    }
+  }
+
   private struct Acknowledgement: Decodable {
     let transaction: String
     let credited: Bool
     let product: String?
-    let environment: WalletEnvironment?
+    let environment: PurchaseEnvironment?
     let refreshReceipt: Bool?
   }
 
@@ -263,31 +326,17 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
         guard transaction.payment.quantity == 1, tiers.contains(where: { $0.productID == product }) else {
           throw Issue.message("This purchase needs reconciliation.")
         }
-        @MainActor func submit(_ receipt: Data) async throws -> Acknowledgement {
-          guard store.me == owner else { throw CancellationError() }
-          let data = try await store.api.request("functions/v1/diamond-receipt", "POST", json: [
-            "receipt": receipt.base64EncodedString(), "transaction": id, "product": product
-          ])
-          return try JSONDecoder().decode(Acknowledgement.self, from: data)
-        }
-        var acknowledgement = try await submit(receiptReader.read())
-        if acknowledgement.transaction == id, acknowledgement.refreshReceipt == true {
-          acknowledgement = try await submit(receiptReader.read(forceRefresh: true))
-        }
+        let acknowledgement = try await verifyReceipt(id: id, product: product, owner: owner, store: store)
         guard store.me == owner else { return }
-        guard acknowledgement.transaction == id, acknowledgement.product == product, acknowledgement.credited,
-              let verifiedEnvironment = acknowledgement.environment else {
+        guard acknowledgement.transaction == id, acknowledgement.product == product, acknowledgement.credited else {
           throw Issue.message("This purchase is awaiting verification.")
         }
         credited = true
-        if environment != verifiedEnvironment { wallet = nil; environment = verifiedEnvironment }
         try await loadWallet()
         guard store.me == owner else { return }
-        finishing.insert(id)
-        SKPaymentQueue.default().finishTransaction(transaction)
-        if store.path.last == .wallet {
-          Notices.show("Purchase recorded", "You can view it in Recent activity.")
-        }
+        finishVerified(transaction, id: id, store: store)
+      } catch is CancellationError {
+        return
       } catch {
         guard store.me == owner, reported.insert(id).inserted else { return }
         let reason = (error as? Issue)?.errorDescription ?? "Open your wallet or pull to refresh to retry."
@@ -295,6 +344,38 @@ final class PurchaseCatalog: NSObject, ObservableObject, SKProductsRequestDelega
                      credited ? "Pull to refresh your wallet balance." : reason)
       }
     }
+  }
+
+  private func verifyReceipt(id: String, product: String, owner: UUID, store: TravelStore) async throws -> Acknowledgement {
+    @MainActor func submit(_ fields: [String: String]) async throws -> Acknowledgement {
+      guard store.me == owner else { throw CancellationError() }
+      let data = try await store.api.request("functions/v1/diamond-receipt", "POST", json: fields)
+      return try JSONDecoder().decode(Acknowledgement.self, from: data)
+    }
+    #if DEBUG && targetEnvironment(simulator)
+    switch try await XcodePurchaseProof.source(for: id, productID: product, owner: owner) {
+    case .xcode(let fields):
+      let result = try await submit(fields)
+      guard result.environment == .xcode else { throw Issue.message("This purchase is awaiting verification.") }
+      return result
+    case .unknown:
+      if await verifiedStoreEnvironment() == .xcode {
+        throw Issue.message("This purchase is awaiting verification. Open your wallet to retry.")
+      }
+    case .appStore: break
+    }
+    #endif
+    func appleFields(_ receipt: Data) -> [String: String] {
+      ["receipt": receipt.base64EncodedString(), "transaction": id, "product": product]
+    }
+    var result = try await submit(appleFields(receiptReader.read()))
+    if result.transaction == id, result.refreshReceipt == true {
+      result = try await submit(appleFields(receiptReader.read(forceRefresh: true)))
+    }
+    guard result.environment == .production || result.environment == .sandbox else {
+      throw Issue.message("This purchase is awaiting verification.")
+    }
+    return result
   }
 }
 
